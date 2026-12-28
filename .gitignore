@@ -19,4 +19,4 @@ reference/
 run-jar/
 
 # Live config written by the local dev server
-src/main/resources/SupportMelodies.json*
+src/main/resources/COOP-Support-Melodies.json*

@@ -9,7 +9,7 @@ import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffec
 import com.hypixel.hytale.server.core.entity.effect.EffectControllerComponent;
 import com.hypixel.hytale.server.core.event.events.ecs.DamageBlockEvent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import dev.hytalemodding.config.SupportMelodiesConfig;
+import dev.hytalemodding.config.CoopSupportMelodiesConfig;
 
 import javax.annotation.Nonnull;
 
@@ -21,12 +21,12 @@ import javax.annotation.Nonnull;
  */
 public class MiningBuffSystem extends EntityEventSystem<EntityStore, DamageBlockEvent> {
 
-    /** The effect that switches this boost on: Server/Entity/Effects/SupportMelodies/Support_Mining.json. */
+    /** The effect that switches this boost on: Server/Entity/Effects/COOP-Support-Melodies/Support_Mining.json. */
     public static final String EFFECT_ID = "Support_Mining";
 
-    private final SupportMelodiesConfig config;
+    private final CoopSupportMelodiesConfig config;
 
-    public MiningBuffSystem(@Nonnull SupportMelodiesConfig config) {
+    public MiningBuffSystem(@Nonnull CoopSupportMelodiesConfig config) {
         super(DamageBlockEvent.class);
         this.config = config;
     }

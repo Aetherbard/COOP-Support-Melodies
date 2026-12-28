@@ -1,0 +1,6 @@
+{
+  "$Comment": "No balance numbers here: strength and duration are set in COOP-Support-Melodies.json, under SpeedBuff. OverlapBehavior must stay Overwrite, or players stop seeing the buff refresh.",
+  "StatusEffectIcon": "UI/StatusEffects/COOP-Support-Melodies/Speed-Limit-25-sign-800px.png",
+  "Debuff": false,
+  "OverlapBehavior": "Overwrite"
+}

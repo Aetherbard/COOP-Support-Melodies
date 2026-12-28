@@ -11,7 +11,7 @@ import dev.hytalemodding.aura.AuraManager;
 import dev.hytalemodding.aura.BuffProfile;
 import dev.hytalemodding.aura.MiningBuffSystem;
 import dev.hytalemodding.aura.SpeedBuff;
-import dev.hytalemodding.config.SupportMelodiesConfig;
+import dev.hytalemodding.config.CoopSupportMelodiesConfig;
 import dev.hytalemodding.instrument.InstrumentListener;
 import dev.hytalemodding.instrument.PlayingInstrument;
 
@@ -22,14 +22,14 @@ import java.util.logging.Level;
 /**
  * Entry point of the mod. It only wires the pieces together; the real work lives in the other classes.
  */
-public class SupportMelodiesPlugin extends JavaPlugin {
+public class CoopSupportMelodiesPlugin extends JavaPlugin {
 
-    private final Config<SupportMelodiesConfig> config;
+    private final Config<CoopSupportMelodiesConfig> config;
 
-    public SupportMelodiesPlugin(@Nonnull JavaPluginInit init) {
+    public CoopSupportMelodiesPlugin(@Nonnull JavaPluginInit init) {
         super(init);
         // Hytale requires configs to be declared here, before setup() runs.
-        config = this.withConfig("SupportMelodies", SupportMelodiesConfig.CODEC);
+        config = this.withConfig("COOP-Support-Melodies", CoopSupportMelodiesConfig.CODEC);
     }
 
     @Override
@@ -40,7 +40,7 @@ public class SupportMelodiesPlugin extends JavaPlugin {
         // Writes the file with default values the first time, so there is something to edit.
         config.save();
 
-        SupportMelodiesConfig settings = config.get();
+        CoopSupportMelodiesConfig settings = config.get();
 
         // Registered without a save codec, so this marker is never written to the player's save file.
         ComponentType<EntityStore, PlayingInstrument> playingType =
@@ -62,7 +62,7 @@ public class SupportMelodiesPlugin extends JavaPlugin {
     /** Runs after setup(), once Hytale has loaded every mod's assets. */
     @Override
     protected void start() {
-        SupportMelodiesConfig settings = config.get();
+        CoopSupportMelodiesConfig settings = config.get();
         SpeedBuff.applyStrength(this.getIdentifier().toString(), settings.speedBuff.speedMultiplier);
 
         // Reads the speed back from Hytale, so this line proves which values are really in use.

@@ -15,7 +15,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import dev.hytalemodding.aura.AuraManager;
 import dev.hytalemodding.aura.BuffProfile;
-import dev.hytalemodding.config.SupportMelodiesConfig;
+import dev.hytalemodding.config.CoopSupportMelodiesConfig;
 import net.conczin.data.MelodyProgress;
 
 import javax.annotation.Nonnull;
@@ -32,12 +32,12 @@ public class InstrumentListener extends DelayedEntitySystem<EntityStore> {
     /** The name Ymmersive Melodies uses to store song progress on the instrument item. */
     private static final String PROGRESS_KEY = "MelodyProgress";
 
-    private final SupportMelodiesConfig config;
+    private final CoopSupportMelodiesConfig config;
     private final ComponentType<EntityStore, PlayingInstrument> playingType;
     private final AuraManager auraManager;
     private final BuffProfile profile;
 
-    public InstrumentListener(@Nonnull SupportMelodiesConfig config,
+    public InstrumentListener(@Nonnull CoopSupportMelodiesConfig config,
                               @Nonnull ComponentType<EntityStore, PlayingInstrument> playingType,
                               @Nonnull AuraManager auraManager,
                               @Nonnull BuffProfile profile) {
@@ -57,7 +57,7 @@ public class InstrumentListener extends DelayedEntitySystem<EntityStore> {
             // Reading CODEC makes Java load the class now rather than when it is first needed.
             Objects.requireNonNull(MelodyProgress.CODEC);
         } catch (LinkageError e) {
-            throw new IllegalStateException("SupportMelodies can't access Ymmersive Melodies' code. "
+            throw new IllegalStateException("COOP-Support-Melodies can't access Ymmersive Melodies' code. "
                 + "Check that a compatible version is in the mods folder. "
                 + "If you are developing this mod, start the server with runJarServer, not runServer.", e);
         }
@@ -103,8 +103,8 @@ public class InstrumentListener extends DelayedEntitySystem<EntityStore> {
         if (config.messages.showStartAndStop) {
             PlayerRef playerRef = chunk.getComponent(index, PlayerRef.getComponentType());
             playerRef.sendMessage(Message.raw(isPlaying
-                ? "[SupportMelodies] Started playing"
-                : "[SupportMelodies] Stopped playing"));
+                ? "[COOP-Support-Melodies] Started playing"
+                : "[COOP-Support-Melodies] Stopped playing"));
         }
     }
 

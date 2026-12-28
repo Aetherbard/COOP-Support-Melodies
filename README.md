@@ -1,4 +1,4 @@
-# SupportMelodies
+# COOP-Support-Melodies
 
 A Hytale server mod that turns [Ymmersive Melodies](https://conczin.net/) instruments into support tools.
 While you play a song, you and nearby players gain:
@@ -11,13 +11,13 @@ While you play a song, you and nearby players gain:
 
 You need a Hytale 0.8.x server (0.8.3 or newer) and the Ymmersive Melodies mod.
 
-1. Download `SupportMelodies-<version>.jar` from this repository's **Releases** page.
+1. Download `COOP-Support-Melodies-<version>.jar` from the [Releases page](https://github.com/Aetherbard/COOP-Support-Melodies/releases).
 2. Put it in the server's `mods` folder, next to the Ymmersive Melodies jar.
 3. Start the server.
 
 ## Settings
 
-The first start creates `SupportMelodies.json` in this mod's own folder inside `mods`.
+The first start creates `COOP-Support-Melodies.json` in this mod's own folder inside `mods`.
 Edit it, then restart the server.
 
 | Section | Setting | Meaning |

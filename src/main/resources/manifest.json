@@ -1,16 +1,14 @@
 {
-    "Group": "HytaleModding",
-    "Name": "SupportMelodies",
+    "Group": "Aetherbard",
+    "Name": "COOP-Support-Melodies",
     "Version": "0.1.0",
     "Description": "Turns Ymmersive Melodies instruments into multiplayer support tools.",
     "Authors": [
         {
-            "Name": "Your_Name",
-            "Email": "your.email@example.com",
-            "Url": "https://your-website.com"
+            "Name": "Aetherbard"
         }
     ],
-    "Website": "https://your-plugin-website.com",
+    "Website": "https://github.com/Aetherbard/COOP-Support-Melodies",
     "DisabledByDefault": false,
     "IncludesAssetPack": true,
     "Dependencies": {
@@ -23,7 +21,7 @@
         
     },
     "ServerVersion": ">=0.8.3 <0.9.0",
-    "Main": "dev.hytalemodding.SupportMelodiesPlugin",
+    "Main": "dev.hytalemodding.CoopSupportMelodiesPlugin",
     "UpdateChecker": {
         "CurseForge": ""
     }

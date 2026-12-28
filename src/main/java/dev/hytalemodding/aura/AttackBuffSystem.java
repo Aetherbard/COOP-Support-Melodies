@@ -13,7 +13,7 @@ import com.hypixel.hytale.server.core.modules.entity.damage.DamageCause;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageEventSystem;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageModule;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import dev.hytalemodding.config.SupportMelodiesConfig;
+import dev.hytalemodding.config.CoopSupportMelodiesConfig;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -27,15 +27,15 @@ import java.util.List;
  */
 public class AttackBuffSystem extends DamageEventSystem {
 
-    /** The effect that switches this boost on: Server/Entity/Effects/SupportMelodies/Support_Attack.json. */
+    /** The effect that switches this boost on: Server/Entity/Effects/COOP-Support-Melodies/Support_Attack.json. */
     public static final String EFFECT_ID = "Support_Attack";
 
     /** The kinds of damage that get boosted. Each includes its sub-types, such as slashing under physical. */
     private static final List<String> BOOSTED_CAUSES = List.of("Physical", "Projectile", "Elemental");
 
-    private final SupportMelodiesConfig config;
+    private final CoopSupportMelodiesConfig config;
 
-    public AttackBuffSystem(@Nonnull SupportMelodiesConfig config) {
+    public AttackBuffSystem(@Nonnull CoopSupportMelodiesConfig config) {
         this.config = config;
     }
 

@@ -11,7 +11,7 @@ import com.hypixel.hytale.server.core.modules.entity.EntityModule;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import dev.hytalemodding.config.SupportMelodiesConfig;
+import dev.hytalemodding.config.CoopSupportMelodiesConfig;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
@@ -31,12 +31,12 @@ public class AuraManager {
 
     private static final HytaleLogger LOGGER = HytaleLogger.forEnclosingClass();
 
-    private final SupportMelodiesConfig config;
+    private final CoopSupportMelodiesConfig config;
 
     /** Missing effects we have already reported, so the log isn't flooded. Shared by all worlds. */
     private final Set<String> reportedMissing = ConcurrentHashMap.newKeySet();
 
-    public AuraManager(@Nonnull SupportMelodiesConfig config) {
+    public AuraManager(@Nonnull CoopSupportMelodiesConfig config) {
         this.config = config;
     }
 
@@ -99,6 +99,6 @@ public class AuraManager {
         String text = targetPlayer.getUsername() + " gained " + effectId
             + " from " + musicianPlayer.getUsername();
         LOGGER.at(Level.INFO).log("%s", text);
-        musicianPlayer.sendMessage(Message.raw("[SupportMelodies] " + text));
+        musicianPlayer.sendMessage(Message.raw("[COOP-Support-Melodies] " + text));
     }
 }

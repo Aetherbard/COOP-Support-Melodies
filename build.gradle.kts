@@ -49,7 +49,7 @@ dependencies {
 
 tasks.named<ProcessResources>("processResources") {
     // The local dev server writes its live config here; servers should generate their own.
-    exclude("SupportMelodies.json*")
+    exclude("COOP-Support-Melodies.json*")
 }
 
 tasks.named<Jar>("jar") {

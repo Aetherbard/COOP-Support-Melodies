@@ -1,4 +1,4 @@
-# Maintaining SupportMelodies
+# Maintaining COOP-Support-Melodies
 
 How to change numbers, save them to GitHub and release a new version.
 Run every command in PowerShell, from the project folder:
@@ -11,14 +11,14 @@ cd C:\HytaleMods\SupportMelodies
 
 | File | What it controls | On GitHub? |
 |---|---|---|
-| `run-jar/mods/HytaleModding_SupportMelodies/SupportMelodies.json` | Your own test server | No |
-| `src/main/java/dev/hytalemodding/config/SupportMelodiesConfig.java` | The defaults everyone who downloads the mod starts with | Yes |
+| `run-jar/mods/Aetherbard_COOP-Support-Melodies/COOP-Support-Melodies.json` | Your own test server | No |
+| `src/main/java/dev/hytalemodding/config/CoopSupportMelodiesConfig.java` | The defaults everyone who downloads the mod starts with | Yes |
 
 Try numbers out in the first file. When you like them, copy them into the second.
 
 ## 1. Try out numbers
 
-Edit `SupportMelodies.json`, then start the test server:
+Edit `COOP-Support-Melodies.json`, then start the test server:
 
 ```powershell
 $env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot'
@@ -30,19 +30,19 @@ and restart it after every edit.
 
 ## 2. Make them the defaults
 
-In `SupportMelodiesConfig.java`, find the section, such as `MiningBuff`, and change only the number:
+In `CoopSupportMelodiesConfig.java`, find the section, such as `MiningBuff`, and change only the number:
 
 ```java
 public double durationSeconds = 2.0;
 ```
 
-This only affects new installs. A server that already has a `SupportMelodies.json` keeps its own numbers.
+This only affects new installs. A server that already has a `COOP-Support-Melodies.json` keeps its own numbers.
 
 ## 3. Save to GitHub
 
 ```powershell
 git status
-git add src/main/java/dev/hytalemodding/config/SupportMelodiesConfig.java
+git add src/main/java/dev/hytalemodding/config/CoopSupportMelodiesConfig.java
 git commit -m "Raise mining buff duration"
 git push
 ```
@@ -75,4 +75,4 @@ and upload the result.
 
 4. On the repository's GitHub page, open **Releases**, then **Draft a new release**.
 5. Create a tag named after the version, such as `v0.1.1`.
-6. Drag in `build/libs/SupportMelodies-0.1.1.jar` and publish.
+6. Drag in `build/libs/COOP-Support-Melodies-0.1.1.jar` and publish.

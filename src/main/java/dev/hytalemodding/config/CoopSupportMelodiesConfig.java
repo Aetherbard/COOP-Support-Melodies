@@ -5,12 +5,12 @@ import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 
 /**
- * Every tunable value in the mod. The server saves this as SupportMelodies.json in the mod's data folder.
+ * Every tunable value in the mod. The server saves this as COOP-Support-Melodies.json in the mod's data folder.
  *
  * Each nested class below is one section of that file, and the values assigned to the fields are the defaults.
  * To add a buff, add a section class for it. Changes to the file apply after a server restart.
  */
-public class SupportMelodiesConfig {
+public class CoopSupportMelodiesConfig {
 
     public Detection detection = new Detection();
     public Aura aura = new Aura();
@@ -119,8 +119,8 @@ public class SupportMelodiesConfig {
 
     // A codec tells Hytale how to turn an object into JSON and back. This one joins the sections into one file,
     // in this order.
-    public static final BuilderCodec<SupportMelodiesConfig> CODEC =
-        BuilderCodec.builder(SupportMelodiesConfig.class, SupportMelodiesConfig::new)
+    public static final BuilderCodec<CoopSupportMelodiesConfig> CODEC =
+        BuilderCodec.builder(CoopSupportMelodiesConfig.class, CoopSupportMelodiesConfig::new)
             .append(new KeyedCodec<>("Detection", Detection.CODEC),
                 (config, value) -> config.detection = value, config -> config.detection).add()
             .append(new KeyedCodec<>("Aura", Aura.CODEC),

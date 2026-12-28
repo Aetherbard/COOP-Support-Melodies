@@ -1,6 +1,0 @@
-{
-  "$Comment": "No balance numbers here: strength and duration are set in SupportMelodies.json, under MiningBuff. OverlapBehavior must stay Overwrite, or players stop seeing the buff refresh.",
-  "StatusEffectIcon": "Icons/ItemsGenerated/Tool_Pickaxe_Iron.png",
-  "Debuff": false,
-  "OverlapBehavior": "Overwrite"
-}
