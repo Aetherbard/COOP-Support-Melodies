@@ -12,6 +12,7 @@ import dev.hytalemodding.aura.BuffProfile;
 import dev.hytalemodding.aura.MiningBuffSystem;
 import dev.hytalemodding.aura.SpeedBuff;
 import dev.hytalemodding.config.CoopSupportMelodiesConfig;
+import dev.hytalemodding.config.SettingsUpdater;
 import dev.hytalemodding.instrument.InstrumentListener;
 import dev.hytalemodding.instrument.PlayingInstrument;
 
@@ -24,12 +25,15 @@ import java.util.logging.Level;
  */
 public class CoopSupportMelodiesPlugin extends JavaPlugin {
 
+    /** The settings file's name, without ".json". */
+    private static final String CONFIG_NAME = "COOP-Support-Melodies";
+
     private final Config<CoopSupportMelodiesConfig> config;
 
     public CoopSupportMelodiesPlugin(@Nonnull JavaPluginInit init) {
         super(init);
         // Hytale requires configs to be declared here, before setup() runs.
-        config = this.withConfig("COOP-Support-Melodies", CoopSupportMelodiesConfig.CODEC);
+        config = this.withConfig(CONFIG_NAME, CoopSupportMelodiesConfig.CODEC);
     }
 
     @Override
@@ -37,8 +41,9 @@ public class CoopSupportMelodiesPlugin extends JavaPlugin {
         // An error here stops the server from starting, with a clear message in the log.
         InstrumentListener.requireYmmersiveMelodies();
 
-        // Writes the file with default values the first time, so there is something to edit.
-        config.save();
+        // Also writes the file with default values the first time, so there is something to edit.
+        SettingsUpdater.updateAndSave(config, this.getDataDirectory(), CONFIG_NAME,
+            this.getManifest().getVersion().toString(), this.getLogger());
 
         CoopSupportMelodiesConfig settings = config.get();
 

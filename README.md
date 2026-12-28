@@ -22,6 +22,7 @@ Edit it, then restart the server.
 
 | Section | Setting | Meaning |
 |---|---|---|
+| | `ModVersion` | Set by the mod. Leave it as it is |
 | `Detection` | `CheckIntervalSeconds` | How often to check who is playing |
 | | `SongTimeoutMs` | How long a song can stall before it counts as stopped |
 | `Aura` | `RadiusBlocks` | How far the buffs reach |
@@ -35,5 +36,8 @@ Edit it, then restart the server.
 | | `DamageMultiplier` | `1.5` is 50% more |
 | `Messages` | `ShowStartAndStop` | Chat messages when playing starts or stops |
 | | `ShowBuffGained` | Chat and console messages when someone gains a buff |
+
+**Updating the mod resets this file.** Each new version replaces every setting with its own defaults.
+Your previous file is kept next to it as `COOP-Support-Melodies.old.json`.
 
 Working on the mod itself? See [MAINTAINING.md](MAINTAINING.md).

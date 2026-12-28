@@ -36,7 +36,13 @@ In `CoopSupportMelodiesConfig.java`, find the section, such as `MiningBuff`, and
 public double durationSeconds = 2.0;
 ```
 
-This only affects new installs. A server that already has a `COOP-Support-Melodies.json` keeps its own numbers.
+Players get the new numbers when you release a new version (step 4). Whenever the mod's `version` changes,
+each server replaces its whole settings file with the new defaults.
+
+**Your test server does this too.** Copy the numbers you like into this file *before* you raise the version.
+If you forget, your previous settings are in `COOP-Support-Melodies.old.json`, next to the settings file.
+
+If you change defaults without raising the version, existing settings files keep their old numbers.
 
 ## 3. Save to GitHub
 

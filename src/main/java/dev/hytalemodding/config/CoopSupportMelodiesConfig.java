@@ -8,9 +8,13 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
  * Every tunable value in the mod. The server saves this as COOP-Support-Melodies.json in the mod's data folder.
  *
  * Each nested class below is one section of that file, and the values assigned to the fields are the defaults.
- * To add a buff, add a section class for it. Changes to the file apply after a server restart.
+ * To add a buff, add a section class for it, and add it to CODEC and resetToDefaults() below.
+ * Changes to the file apply after a server restart.
  */
 public class CoopSupportMelodiesConfig {
+
+    /** The mod version that wrote this server's file. The mod sets this itself. See SettingsUpdater. */
+    public String modVersion = "";
 
     public Detection detection = new Detection();
     public Aura aura = new Aura();
@@ -18,6 +22,16 @@ public class CoopSupportMelodiesConfig {
     public MiningBuff miningBuff = new MiningBuff();
     public AttackBuff attackBuff = new AttackBuff();
     public Messages messages = new Messages();
+
+    /** Puts every setting back to its default. */
+    public void resetToDefaults() {
+        detection = new Detection();
+        aura = new Aura();
+        speedBuff = new SpeedBuff();
+        miningBuff = new MiningBuff();
+        attackBuff = new AttackBuff();
+        messages = new Messages();
+    }
 
     /** How we notice that someone is playing. */
     public static class Detection {
@@ -121,6 +135,8 @@ public class CoopSupportMelodiesConfig {
     // in this order.
     public static final BuilderCodec<CoopSupportMelodiesConfig> CODEC =
         BuilderCodec.builder(CoopSupportMelodiesConfig.class, CoopSupportMelodiesConfig::new)
+            .append(new KeyedCodec<>("ModVersion", Codec.STRING),
+                (config, value) -> config.modVersion = value, config -> config.modVersion).add()
             .append(new KeyedCodec<>("Detection", Detection.CODEC),
                 (config, value) -> config.detection = value, config -> config.detection).add()
             .append(new KeyedCodec<>("Aura", Aura.CODEC),
