@@ -1,6 +1,6 @@
 {
   "$Comment": "No balance numbers here: strength and duration are set in SupportMelodies.json, under SpeedBuff. OverlapBehavior must stay Overwrite, or players stop seeing the buff refresh.",
-  "StatusEffectIcon": "UI/StatusEffects/AddStamina/Medium.png",
+  "StatusEffectIcon": "UI/StatusEffects/SupportMelodies/Speed-Limit-25-sign-800px.png",
   "Debuff": false,
   "OverlapBehavior": "Overwrite"
 }
