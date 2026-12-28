@@ -52,9 +52,10 @@ public class AuraManager {
         List<Ref<EntityStore>> nearby = new ArrayList<>();
         accessor.getResource(EntityModule.get().getPlayerSpatialResourceType())
             .getSpatialStructure()
-            .collect(transform.getPosition(), config.getAuraRadius(), nearby);
+            .collect(transform.getPosition(), config.aura.radiusBlocks, nearby);
 
-        for (String effectId : profile.effectIds()) {
+        for (BuffProfile.Buff buff : profile.buffs()) {
+            String effectId = buff.effectId();
             EntityEffect effect = EntityEffect.getAssetMap().getAsset(effectId);
             if (effect == null) {
                 if (reportedMissing.add(effectId)) {
@@ -64,7 +65,7 @@ public class AuraManager {
             }
 
             for (Ref<EntityStore> target : nearby) {
-                if (!config.isBuffMusician() && target.equals(musician)) {
+                if (!config.aura.affectsMusician && target.equals(musician)) {
                     continue;
                 }
 
@@ -75,10 +76,10 @@ public class AuraManager {
                     boolean alreadyHadIt = effects.hasEffect(effect);
 
                     // OVERWRITE restarts the timer instead of adding the new time on top of the old.
-                    boolean applied = effects.addEffect(target, effect, config.getBuffDurationSeconds(),
+                    boolean applied = effects.addEffect(target, effect, (float) buff.durationSeconds(),
                         OverlapBehavior.OVERWRITE, accessor);
 
-                    if (applied && !alreadyHadIt && config.isShowBuffMessages()) {
+                    if (applied && !alreadyHadIt && config.messages.showBuffGained) {
                         reportBuffGained(musician, target, effectId, accessor);
                     }
                 }

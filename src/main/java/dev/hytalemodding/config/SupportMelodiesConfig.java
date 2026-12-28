@@ -5,120 +5,133 @@ import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 
 /**
- * All tunable numbers for the mod. The server saves this as SupportMelodies.json in the mod's data folder.
- * The values assigned to the fields below are the defaults. Changes to the file apply after a server restart.
+ * Every tunable value in the mod. The server saves this as SupportMelodies.json in the mod's data folder.
+ *
+ * Each nested class below is one section of that file, and the values assigned to the fields are the defaults.
+ * To add a buff, add a section class for it. Changes to the file apply after a server restart.
  */
 public class SupportMelodiesConfig {
 
-    // The codec tells Hytale how to turn each field into a JSON entry and back again.
+    public Detection detection = new Detection();
+    public Aura aura = new Aura();
+    public SpeedBuff speedBuff = new SpeedBuff();
+    public MiningBuff miningBuff = new MiningBuff();
+    public AttackBuff attackBuff = new AttackBuff();
+    public Messages messages = new Messages();
+
+    /** How we notice that someone is playing. */
+    public static class Detection {
+        /** How often, in seconds, we check whether each player is playing. */
+        public double checkIntervalSeconds = 0.25;
+
+        /** How long, in milliseconds, a song can go without advancing before we count it as stopped. */
+        public long songTimeoutMs = 500L;
+
+        static final BuilderCodec<Detection> CODEC = BuilderCodec.builder(Detection.class, Detection::new)
+            .append(new KeyedCodec<>("CheckIntervalSeconds", Codec.DOUBLE),
+                (section, value) -> section.checkIntervalSeconds = value, section -> section.checkIntervalSeconds).add()
+            .append(new KeyedCodec<>("SongTimeoutMs", Codec.LONG),
+                (section, value) -> section.songTimeoutMs = value, section -> section.songTimeoutMs).add()
+            .build();
+    }
+
+    /** Settings shared by every buff. */
+    public static class Aura {
+        /** How far, in blocks, the aura reaches from the musician. */
+        public double radiusBlocks = 10.0;
+
+        /** How often, in seconds, buffs are refreshed. Keep every buff's DurationSeconds longer than this. */
+        public double refreshIntervalSeconds = 1.0;
+
+        /** Whether musicians receive their own buffs. */
+        public boolean affectsMusician = true;
+
+        static final BuilderCodec<Aura> CODEC = BuilderCodec.builder(Aura.class, Aura::new)
+            .append(new KeyedCodec<>("RadiusBlocks", Codec.DOUBLE),
+                (section, value) -> section.radiusBlocks = value, section -> section.radiusBlocks).add()
+            .append(new KeyedCodec<>("RefreshIntervalSeconds", Codec.DOUBLE),
+                (section, value) -> section.refreshIntervalSeconds = value, section -> section.refreshIntervalSeconds).add()
+            .append(new KeyedCodec<>("AffectsMusician", Codec.BOOLEAN),
+                (section, value) -> section.affectsMusician = value, section -> section.affectsMusician).add()
+            .build();
+    }
+
+    public static class SpeedBuff {
+        /** How long, in seconds, the buff lasts after the music stops or the player leaves the aura. */
+        public double durationSeconds = 2.0;
+
+        /** Movement speed while buffed. 2.0 means twice as fast. */
+        public double speedMultiplier = 2.0;
+
+        static final BuilderCodec<SpeedBuff> CODEC = BuilderCodec.builder(SpeedBuff.class, SpeedBuff::new)
+            .append(new KeyedCodec<>("DurationSeconds", Codec.DOUBLE),
+                (section, value) -> section.durationSeconds = value, section -> section.durationSeconds).add()
+            .append(new KeyedCodec<>("SpeedMultiplier", Codec.DOUBLE),
+                (section, value) -> section.speedMultiplier = value, section -> section.speedMultiplier).add()
+            .build();
+    }
+
+    public static class MiningBuff {
+        /** How long, in seconds, the buff lasts after the music stops or the player leaves the aura. */
+        public double durationSeconds = 2.0;
+
+        /** Damage per hit on a block while buffed. 1.5 means 50% more. */
+        public double blockDamageMultiplier = 1.5;
+
+        static final BuilderCodec<MiningBuff> CODEC = BuilderCodec.builder(MiningBuff.class, MiningBuff::new)
+            .append(new KeyedCodec<>("DurationSeconds", Codec.DOUBLE),
+                (section, value) -> section.durationSeconds = value, section -> section.durationSeconds).add()
+            .append(new KeyedCodec<>("BlockDamageMultiplier", Codec.DOUBLE),
+                (section, value) -> section.blockDamageMultiplier = value, section -> section.blockDamageMultiplier).add()
+            .build();
+    }
+
+    public static class AttackBuff {
+        /** How long, in seconds, the buff lasts after the music stops or the player leaves the aura. */
+        public double durationSeconds = 30.0;
+
+        /** Damage dealt while buffed. 1.5 means 50% more. */
+        public double damageMultiplier = 1.5;
+
+        static final BuilderCodec<AttackBuff> CODEC = BuilderCodec.builder(AttackBuff.class, AttackBuff::new)
+            .append(new KeyedCodec<>("DurationSeconds", Codec.DOUBLE),
+                (section, value) -> section.durationSeconds = value, section -> section.durationSeconds).add()
+            .append(new KeyedCodec<>("DamageMultiplier", Codec.DOUBLE),
+                (section, value) -> section.damageMultiplier = value, section -> section.damageMultiplier).add()
+            .build();
+    }
+
+    /** Chat and console messages that help with testing. */
+    public static class Messages {
+        /** Tells players when we detect that they started or stopped playing. */
+        public boolean showStartAndStop = true;
+
+        /** Reports who gained a buff, in the musician's chat and the server console. */
+        public boolean showBuffGained = true;
+
+        static final BuilderCodec<Messages> CODEC = BuilderCodec.builder(Messages.class, Messages::new)
+            .append(new KeyedCodec<>("ShowStartAndStop", Codec.BOOLEAN),
+                (section, value) -> section.showStartAndStop = value, section -> section.showStartAndStop).add()
+            .append(new KeyedCodec<>("ShowBuffGained", Codec.BOOLEAN),
+                (section, value) -> section.showBuffGained = value, section -> section.showBuffGained).add()
+            .build();
+    }
+
+    // A codec tells Hytale how to turn an object into JSON and back. This one joins the sections into one file,
+    // in this order.
     public static final BuilderCodec<SupportMelodiesConfig> CODEC =
         BuilderCodec.builder(SupportMelodiesConfig.class, SupportMelodiesConfig::new)
-            .append(
-                new KeyedCodec<>("DetectionIntervalSeconds", Codec.FLOAT),
-                (config, value) -> config.detectionIntervalSeconds = value,
-                config -> config.detectionIntervalSeconds
-            )
-            .add()
-            .append(
-                new KeyedCodec<>("PlayingTimeoutMs", Codec.LONG),
-                (config, value) -> config.playingTimeoutMs = value,
-                config -> config.playingTimeoutMs
-            )
-            .add()
-            .append(
-                new KeyedCodec<>("ShowDetectionMessages", Codec.BOOLEAN),
-                (config, value) -> config.showDetectionMessages = value,
-                config -> config.showDetectionMessages
-            )
-            .add()
-            .append(
-                new KeyedCodec<>("AuraRadius", Codec.DOUBLE),
-                (config, value) -> config.auraRadius = value,
-                config -> config.auraRadius
-            )
-            .add()
-            .append(
-                new KeyedCodec<>("PulseIntervalSeconds", Codec.FLOAT),
-                (config, value) -> config.pulseIntervalSeconds = value,
-                config -> config.pulseIntervalSeconds
-            )
-            .add()
-            .append(
-                new KeyedCodec<>("BuffDurationSeconds", Codec.FLOAT),
-                (config, value) -> config.buffDurationSeconds = value,
-                config -> config.buffDurationSeconds
-            )
-            .add()
-            .append(
-                new KeyedCodec<>("BuffMusician", Codec.BOOLEAN),
-                (config, value) -> config.buffMusician = value,
-                config -> config.buffMusician
-            )
-            .add()
-            .append(
-                new KeyedCodec<>("ShowBuffMessages", Codec.BOOLEAN),
-                (config, value) -> config.showBuffMessages = value,
-                config -> config.showBuffMessages
-            )
-            .add()
+            .append(new KeyedCodec<>("Detection", Detection.CODEC),
+                (config, value) -> config.detection = value, config -> config.detection).add()
+            .append(new KeyedCodec<>("Aura", Aura.CODEC),
+                (config, value) -> config.aura = value, config -> config.aura).add()
+            .append(new KeyedCodec<>("SpeedBuff", SpeedBuff.CODEC),
+                (config, value) -> config.speedBuff = value, config -> config.speedBuff).add()
+            .append(new KeyedCodec<>("MiningBuff", MiningBuff.CODEC),
+                (config, value) -> config.miningBuff = value, config -> config.miningBuff).add()
+            .append(new KeyedCodec<>("AttackBuff", AttackBuff.CODEC),
+                (config, value) -> config.attackBuff = value, config -> config.attackBuff).add()
+            .append(new KeyedCodec<>("Messages", Messages.CODEC),
+                (config, value) -> config.messages = value, config -> config.messages).add()
             .build();
-
-    /** How often, in seconds, we check whether each player is playing. */
-    private float detectionIntervalSeconds = 0.25f;
-
-    /** How long, in milliseconds, a song can go without advancing before we count it as stopped. */
-    private long playingTimeoutMs = 500L;
-
-    /** Sends the player a chat message on start and stop. Useful for testing. */
-    private boolean showDetectionMessages = true;
-
-    /** How far, in blocks, the aura reaches from the musician. */
-    private double auraRadius = 10.0;
-
-    /** How often, in seconds, a musician refreshes the buffs. */
-    private float pulseIntervalSeconds = 1.0f;
-
-    /**
-     * How long, in seconds, a buff lasts after a pulse. Keep this longer than the pulse interval,
-     * or the buff will blink off between pulses.
-     */
-    private float buffDurationSeconds = 2.0f;
-
-    /** Whether musicians receive their own buffs. */
-    private boolean buffMusician = true;
-
-    /** Reports in chat and the server console when someone gains a buff. Useful for testing. */
-    private boolean showBuffMessages = true;
-
-    public boolean isShowBuffMessages() {
-        return showBuffMessages;
-    }
-
-    public double getAuraRadius() {
-        return auraRadius;
-    }
-
-    public float getPulseIntervalSeconds() {
-        return pulseIntervalSeconds;
-    }
-
-    public float getBuffDurationSeconds() {
-        return buffDurationSeconds;
-    }
-
-    public boolean isBuffMusician() {
-        return buffMusician;
-    }
-
-    public float getDetectionIntervalSeconds() {
-        return detectionIntervalSeconds;
-    }
-
-    public long getPlayingTimeoutMs() {
-        return playingTimeoutMs;
-    }
-
-    public boolean isShowDetectionMessages() {
-        return showDetectionMessages;
-    }
 }

@@ -41,7 +41,7 @@ public class InstrumentListener extends DelayedEntitySystem<EntityStore> {
                               @Nonnull ComponentType<EntityStore, PlayingInstrument> playingType,
                               @Nonnull AuraManager auraManager,
                               @Nonnull BuffProfile profile) {
-        super(config.getDetectionIntervalSeconds());
+        super((float) config.detection.checkIntervalSeconds);
         this.config = config;
         this.playingType = playingType;
         this.auraManager = auraManager;
@@ -82,7 +82,7 @@ public class InstrumentListener extends DelayedEntitySystem<EntityStore> {
         if (wasPlaying == isPlaying) {
             if (isPlaying) {
                 marker.secondsSincePulse += dt;
-                if (marker.secondsSincePulse >= config.getPulseIntervalSeconds()) {
+                if (marker.secondsSincePulse >= config.aura.refreshIntervalSeconds) {
                     marker.secondsSincePulse = 0f;
                     auraManager.pulse(player, profile, commandBuffer);
                 }
@@ -100,7 +100,7 @@ public class InstrumentListener extends DelayedEntitySystem<EntityStore> {
             commandBuffer.tryRemoveComponent(player, playingType);
         }
 
-        if (config.isShowDetectionMessages()) {
+        if (config.messages.showStartAndStop) {
             PlayerRef playerRef = chunk.getComponent(index, PlayerRef.getComponentType());
             playerRef.sendMessage(Message.raw(isPlaying
                 ? "[SupportMelodies] Started playing"
@@ -125,6 +125,6 @@ public class InstrumentListener extends DelayedEntitySystem<EntityStore> {
         // A negative age means the time came from another world, so that isn't playing either.
         long now = commandBuffer.getResource(TimeResource.getResourceType()).getNow().toEpochMilli();
         long age = now - progress.worldTime;
-        return age >= 0L && age <= config.getPlayingTimeoutMs();
+        return age >= 0L && age <= config.detection.songTimeoutMs;
     }
 }

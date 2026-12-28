@@ -1,18 +1,23 @@
 package dev.hytalemodding;
 
 import com.hypixel.hytale.component.ComponentType;
+import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffect;
 import com.hypixel.hytale.server.core.plugin.JavaPlugin;
 import com.hypixel.hytale.server.core.plugin.JavaPluginInit;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.util.Config;
+import dev.hytalemodding.aura.AttackBuffSystem;
 import dev.hytalemodding.aura.AuraManager;
 import dev.hytalemodding.aura.BuffProfile;
+import dev.hytalemodding.aura.MiningBuffSystem;
+import dev.hytalemodding.aura.SpeedBuff;
 import dev.hytalemodding.config.SupportMelodiesConfig;
 import dev.hytalemodding.instrument.InstrumentListener;
 import dev.hytalemodding.instrument.PlayingInstrument;
 
 import javax.annotation.Nonnull;
 import java.util.List;
+import java.util.logging.Level;
 
 /**
  * Entry point of the mod. It only wires the pieces together; the real work lives in the other classes.
@@ -35,15 +40,38 @@ public class SupportMelodiesPlugin extends JavaPlugin {
         // Writes the file with default values the first time, so there is something to edit.
         config.save();
 
+        SupportMelodiesConfig settings = config.get();
+
         // Registered without a save codec, so this marker is never written to the player's save file.
         ComponentType<EntityStore, PlayingInstrument> playingType =
             this.getEntityStoreRegistry().registerComponent(PlayingInstrument.class, PlayingInstrument::new);
 
         // The one buff profile for now. Playlists will supply their own profiles later.
-        BuffProfile defaultProfile = new BuffProfile(List.of("Support_Speed"));
-        AuraManager auraManager = new AuraManager(config.get());
+        BuffProfile defaultProfile = new BuffProfile(List.of(
+            new BuffProfile.Buff(SpeedBuff.EFFECT_ID, settings.speedBuff.durationSeconds),
+            new BuffProfile.Buff(MiningBuffSystem.EFFECT_ID, settings.miningBuff.durationSeconds),
+            new BuffProfile.Buff(AttackBuffSystem.EFFECT_ID, settings.attackBuff.durationSeconds)));
+        AuraManager auraManager = new AuraManager(settings);
 
+        this.getEntityStoreRegistry().registerSystem(new MiningBuffSystem(settings));
+        this.getEntityStoreRegistry().registerSystem(new AttackBuffSystem(settings));
         this.getEntityStoreRegistry().registerSystem(
-            new InstrumentListener(config.get(), playingType, auraManager, defaultProfile));
+            new InstrumentListener(settings, playingType, auraManager, defaultProfile));
+    }
+
+    /** Runs after setup(), once Hytale has loaded every mod's assets. */
+    @Override
+    protected void start() {
+        SupportMelodiesConfig settings = config.get();
+        SpeedBuff.applyStrength(this.getIdentifier().toString(), settings.speedBuff.speedMultiplier);
+
+        // Reads the speed back from Hytale, so this line proves which values are really in use.
+        float speedInUse = EntityEffect.getAssetMap().getAsset(SpeedBuff.EFFECT_ID)
+            .getApplicationEffects().getHorizontalSpeedMultiplier();
+        this.getLogger().at(Level.INFO).log("Settings in use: radius %s, speed x%s for %ss, block damage x%s for %ss, attack damage x%s for %ss",
+            settings.aura.radiusBlocks,
+            speedInUse, settings.speedBuff.durationSeconds,
+            settings.miningBuff.blockDamageMultiplier, settings.miningBuff.durationSeconds,
+            settings.attackBuff.damageMultiplier, settings.attackBuff.durationSeconds);
     }
 }

@@ -1,0 +1,6 @@
+{
+  "$Comment": "No balance numbers here: strength and duration are set in SupportMelodies.json, under AttackBuff. OverlapBehavior must stay Overwrite, or players stop seeing the buff refresh.",
+  "StatusEffectIcon": "Icons/ItemsGenerated/Rune_Enrage.png",
+  "Debuff": false,
+  "OverlapBehavior": "Overwrite"
+}
