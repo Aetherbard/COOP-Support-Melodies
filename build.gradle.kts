@@ -41,6 +41,12 @@ repositories {
     mavenCentral()
 }
 
+dependencies {
+    // Ymmersive Melodies: compileOnly lets our code see its classes without packing them into our jar.
+    // The server provides the real classes at runtime because the mod is installed alongside ours.
+    compileOnly(files("libs/ymmersive-melodies.jar"))
+}
+
 tasks.named<Jar>("jar") {
     archiveBaseName.set(project.property("mod_name").toString())
     archiveVersion.set(project.property("version").toString())

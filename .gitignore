@@ -10,3 +10,7 @@ run/
 .project
 .settings/
 .vscode
+
+# Third-party mod jar, decompiled sources and tools (not ours to commit)
+libs/
+reference/
