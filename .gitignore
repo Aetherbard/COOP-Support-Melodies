@@ -14,3 +14,9 @@ run/
 # Third-party mod jar, decompiled sources and tools (not ours to commit)
 libs/
 reference/
+
+# Test server used by runJarServer
+run-jar/
+
+# Live config written by the local dev server
+src/main/resources/SupportMelodies.json*
