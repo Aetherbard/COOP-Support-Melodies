@@ -13,7 +13,7 @@ import java.util.Locale;
  * Sets the strength of the speed buff from our config.
  *
  * Hytale applies movement speed itself, reading the strength from the effect asset, which is sealed inside our .jar.
- * So at startup we replace that asset with a copy that has the configured speed.
+ * So we replace that asset with a copy that has the configured speed, at startup and when the setting changes.
  */
 public final class SpeedBuff {
 
@@ -22,11 +22,19 @@ public final class SpeedBuff {
     private SpeedBuff() {
     }
 
-    /** Must run after Hytale has loaded its assets and before players join. */
+    /**
+     * Must run after Hytale has loaded its assets. Hytale sends the change to players who are already online.
+     * Don't call it from a world's own thread, because replacing an asset could make that world freeze briefly.
+     */
     public static void applyStrength(@Nonnull String packName, double speedMultiplier) {
         EntityEffect original = EntityEffect.getAssetMap().getAsset(EFFECT_ID);
         if (original == null) {
             throw new IllegalStateException("Effect '" + EFFECT_ID + "' is missing from the mod's files");
+        }
+
+        if (original.getApplicationEffects() != null
+            && original.getApplicationEffects().getHorizontalSpeedMultiplier() == (float) speedMultiplier) {
+            return;
         }
 
         // Locale.ROOT keeps the decimal point a "." on every computer, as JSON requires.

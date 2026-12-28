@@ -11,6 +11,7 @@ import dev.hytalemodding.aura.AuraManager;
 import dev.hytalemodding.aura.BuffProfile;
 import dev.hytalemodding.aura.MiningBuffSystem;
 import dev.hytalemodding.aura.SpeedBuff;
+import dev.hytalemodding.command.ChangeConfigCommand;
 import dev.hytalemodding.config.CoopSupportMelodiesConfig;
 import dev.hytalemodding.config.SettingsUpdater;
 import dev.hytalemodding.instrument.InstrumentListener;
@@ -51,23 +52,34 @@ public class CoopSupportMelodiesPlugin extends JavaPlugin {
         ComponentType<EntityStore, PlayingInstrument> playingType =
             this.getEntityStoreRegistry().registerComponent(PlayingInstrument.class, PlayingInstrument::new);
 
-        // The one buff profile for now. Playlists will supply their own profiles later.
-        BuffProfile defaultProfile = new BuffProfile(List.of(
-            new BuffProfile.Buff(SpeedBuff.EFFECT_ID, settings.speedBuff.durationSeconds),
-            new BuffProfile.Buff(MiningBuffSystem.EFFECT_ID, settings.miningBuff.durationSeconds),
-            new BuffProfile.Buff(AttackBuffSystem.EFFECT_ID, settings.attackBuff.durationSeconds)));
         AuraManager auraManager = new AuraManager(settings);
 
         this.getEntityStoreRegistry().registerSystem(new MiningBuffSystem(settings));
         this.getEntityStoreRegistry().registerSystem(new AttackBuffSystem(settings));
         this.getEntityStoreRegistry().registerSystem(
-            new InstrumentListener(settings, playingType, auraManager, defaultProfile));
+            new InstrumentListener(settings, playingType, auraManager, () -> defaultProfile(settings)));
+
+        this.getCommandRegistry().registerCommand(new ChangeConfigCommand(config, this::applySettings));
+    }
+
+    /** The one buff profile for now. Playlists will supply their own profiles later. */
+    private static BuffProfile defaultProfile(CoopSupportMelodiesConfig settings) {
+        return new BuffProfile(List.of(
+            new BuffProfile.Buff(SpeedBuff.EFFECT_ID, settings.speedBuff.durationSeconds),
+            new BuffProfile.Buff(MiningBuffSystem.EFFECT_ID, settings.miningBuff.durationSeconds),
+            new BuffProfile.Buff(AttackBuffSystem.EFFECT_ID, settings.attackBuff.durationSeconds)));
     }
 
     /** Runs after setup(), once Hytale has loaded every mod's assets. */
     @Override
     protected void start() {
+        applySettings();
+    }
+
+    /** Runs at startup and after every /changeconfig. Other values need no work: they are read when used. */
+    private void applySettings() {
         CoopSupportMelodiesConfig settings = config.get();
+        // Movement speed is the only strength Hytale applies itself, so Hytale has to be told when it changes.
         SpeedBuff.applyStrength(this.getIdentifier().toString(), settings.speedBuff.speedMultiplier);
 
         // Reads the speed back from Hytale, so this line proves which values are really in use.

@@ -8,7 +8,7 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
  * Every tunable value in the mod. The server saves this as COOP-Support-Melodies.json in the mod's data folder.
  *
  * Each nested class below is one section of that file, and the values assigned to the fields are the defaults.
- * To add a buff, add a section class for it, and add it to CODEC and resetToDefaults() below.
+ * To add a buff, add a section class for it, and add it to CODEC and copyFrom() below.
  * Changes to the file apply after a server restart.
  */
 public class CoopSupportMelodiesConfig {
@@ -16,21 +16,28 @@ public class CoopSupportMelodiesConfig {
     /** The mod version that wrote this server's file. The mod sets this itself. See SettingsUpdater. */
     public String modVersion = "";
 
-    public Detection detection = new Detection();
-    public Aura aura = new Aura();
-    public SpeedBuff speedBuff = new SpeedBuff();
-    public MiningBuff miningBuff = new MiningBuff();
-    public AttackBuff attackBuff = new AttackBuff();
-    public Messages messages = new Messages();
+    // Always read a section through this object rather than keeping it, because /changeconfig swaps sections.
+    // "volatile" makes every world see a swap straight away, since each world runs on its own thread.
+    public volatile Detection detection = new Detection();
+    public volatile Aura aura = new Aura();
+    public volatile SpeedBuff speedBuff = new SpeedBuff();
+    public volatile MiningBuff miningBuff = new MiningBuff();
+    public volatile AttackBuff attackBuff = new AttackBuff();
+    public volatile Messages messages = new Messages();
 
     /** Puts every setting back to its default. */
     public void resetToDefaults() {
-        detection = new Detection();
-        aura = new Aura();
-        speedBuff = new SpeedBuff();
-        miningBuff = new MiningBuff();
-        attackBuff = new AttackBuff();
-        messages = new Messages();
+        copyFrom(new CoopSupportMelodiesConfig());
+    }
+
+    /** Takes every setting from another config. The rest of the mod keeps using this same object. */
+    public void copyFrom(CoopSupportMelodiesConfig other) {
+        detection = other.detection;
+        aura = other.aura;
+        speedBuff = other.speedBuff;
+        miningBuff = other.miningBuff;
+        attackBuff = other.attackBuff;
+        messages = other.messages;
     }
 
     /** How we notice that someone is playing. */

@@ -4,9 +4,11 @@ import com.hypixel.hytale.component.ArchetypeChunk;
 import com.hypixel.hytale.component.CommandBuffer;
 import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.component.Resource;
+import com.hypixel.hytale.component.ResourceType;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.query.Query;
-import com.hypixel.hytale.component.system.tick.DelayedEntitySystem;
+import com.hypixel.hytale.component.system.tick.EntityTickingSystem;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.inventory.InventoryComponent;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
@@ -20,6 +22,7 @@ import net.conczin.data.MelodyProgress;
 
 import javax.annotation.Nonnull;
 import java.util.Objects;
+import java.util.function.Supplier;
 
 /**
  * Works out which players are playing an instrument, and pulses their aura while they do.
@@ -27,7 +30,7 @@ import java.util.Objects;
  *
  * Ymmersive Melodies has no "started" or "stopped" events, so we check every player on a short timer.
  */
-public class InstrumentListener extends DelayedEntitySystem<EntityStore> {
+public class InstrumentListener extends EntityTickingSystem<EntityStore> {
 
     /** The name Ymmersive Melodies uses to store song progress on the instrument item. */
     private static final String PROGRESS_KEY = "MelodyProgress";
@@ -35,13 +38,17 @@ public class InstrumentListener extends DelayedEntitySystem<EntityStore> {
     private final CoopSupportMelodiesConfig config;
     private final ComponentType<EntityStore, PlayingInstrument> playingType;
     private final AuraManager auraManager;
-    private final BuffProfile profile;
+    private final Supplier<BuffProfile> profile;
 
+    /** Each world has its own timer. Hytale's ready-made timer can't change its interval while running. */
+    private final ResourceType<EntityStore, CheckTimer> timerType =
+        this.registerResource(CheckTimer.class, CheckTimer::new);
+
+    /** @param profile asked for the current profile at every pulse, so changed durations apply straight away */
     public InstrumentListener(@Nonnull CoopSupportMelodiesConfig config,
                               @Nonnull ComponentType<EntityStore, PlayingInstrument> playingType,
                               @Nonnull AuraManager auraManager,
-                              @Nonnull BuffProfile profile) {
-        super((float) config.detection.checkIntervalSeconds);
+                              @Nonnull Supplier<BuffProfile> profile) {
         this.config = config;
         this.playingType = playingType;
         this.auraManager = auraManager;
@@ -70,7 +77,19 @@ public class InstrumentListener extends DelayedEntitySystem<EntityStore> {
         return PlayerRef.getComponentType();
     }
 
-    /** Hytale calls this once per player each time the detection interval passes. */
+    /** Hytale calls this many times a second. We only go on to check the players once the interval has passed. */
+    @Override
+    public void tick(float dt, int systemIndex, @Nonnull Store<EntityStore> store) {
+        CheckTimer timer = store.getResource(timerType);
+        timer.seconds += dt;
+        if (timer.seconds >= config.detection.checkIntervalSeconds) {
+            float elapsed = timer.seconds;
+            timer.seconds = 0f;
+            super.tick(elapsed, systemIndex, store);
+        }
+    }
+
+    /** Called once per player for each check. */
     @Override
     public void tick(float dt, int index, @Nonnull ArchetypeChunk<EntityStore> chunk,
                      @Nonnull Store<EntityStore> store, @Nonnull CommandBuffer<EntityStore> commandBuffer) {
@@ -84,7 +103,7 @@ public class InstrumentListener extends DelayedEntitySystem<EntityStore> {
                 marker.secondsSincePulse += dt;
                 if (marker.secondsSincePulse >= config.aura.refreshIntervalSeconds) {
                     marker.secondsSincePulse = 0f;
-                    auraManager.pulse(player, profile, commandBuffer);
+                    auraManager.pulse(player, profile.get(), commandBuffer);
                 }
             }
             return;
@@ -95,7 +114,7 @@ public class InstrumentListener extends DelayedEntitySystem<EntityStore> {
         if (isPlaying) {
             commandBuffer.ensureComponent(player, playingType);
             // Pulse straight away so the buffs start with the music.
-            auraManager.pulse(player, profile, commandBuffer);
+            auraManager.pulse(player, profile.get(), commandBuffer);
         } else {
             commandBuffer.tryRemoveComponent(player, playingType);
         }
@@ -126,5 +145,18 @@ public class InstrumentListener extends DelayedEntitySystem<EntityStore> {
         long now = commandBuffer.getResource(TimeResource.getResourceType()).getNow().toEpochMilli();
         long age = now - progress.worldTime;
         return age >= 0L && age <= config.detection.songTimeoutMs;
+    }
+
+    /** Seconds since the last check in one world. */
+    private static class CheckTimer implements Resource<EntityStore> {
+        private float seconds;
+
+        @Nonnull
+        @Override
+        public Resource<EntityStore> clone() {
+            CheckTimer copy = new CheckTimer();
+            copy.seconds = seconds;
+            return copy;
+        }
     }
 }

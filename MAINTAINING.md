@@ -28,6 +28,21 @@ $env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot'
 The `Settings in use` line shows the main values that loaded. Type `stop` to shut the server down,
 and restart it after every edit.
 
+### Change numbers without restarting
+
+In game, type `/changeconfig <section> <setting> <value>`. The names match the settings file, and capital
+letters don't matter:
+
+```text
+/changeconfig SpeedBuff SpeedMultiplier 3
+/changeconfig MiningBuff DurationSeconds 10
+```
+
+The change applies straight away and is saved to the settings file. With a wrong section or setting name, the
+command lists the right ones. A new `DurationSeconds` counts from the next time the buff is renewed.
+
+Only operators can use it. In the server console, leave out the `/`.
+
 ## 2. Make them the defaults
 
 In `CoopSupportMelodiesConfig.java`, find the section, such as `MiningBuff`, and change only the number:
@@ -63,7 +78,7 @@ git push
 GitHub can't build the mod, because the Ymmersive Melodies jar isn't ours to upload. So build it here
 and upload the result.
 
-1. Raise `version` in `gradle.properties`, for example from `0.1.0` to `0.1.1`.
+1. Raise `version` in `gradle.properties`, for example from `0.1.1` to `0.1.2`.
 2. Build the jar:
 
    ```powershell
@@ -75,10 +90,10 @@ and upload the result.
 
    ```powershell
    git add gradle.properties src/main/resources/manifest.json
-   git commit -m "Release 0.1.1"
+   git commit -m "Release 0.1.2"
    git push
    ```
 
 4. On the repository's GitHub page, open **Releases**, then **Draft a new release**.
-5. Create a tag named after the version, such as `v0.1.1`.
-6. Drag in `build/libs/COOP-Support-Melodies-0.1.1.jar` and publish.
+5. Create a tag named after the version, such as `v0.1.2`.
+6. Drag in `build/libs/COOP-Support-Melodies-0.1.2.jar` and publish.
