@@ -1,0 +1,78 @@
+# Maintaining SupportMelodies
+
+How to change numbers, save them to GitHub and release a new version.
+Run every command in PowerShell, from the project folder:
+
+```powershell
+cd C:\HytaleMods\SupportMelodies
+```
+
+## The two places numbers live
+
+| File | What it controls | On GitHub? |
+|---|---|---|
+| `run-jar/mods/HytaleModding_SupportMelodies/SupportMelodies.json` | Your own test server | No |
+| `src/main/java/dev/hytalemodding/config/SupportMelodiesConfig.java` | The defaults everyone who downloads the mod starts with | Yes |
+
+Try numbers out in the first file. When you like them, copy them into the second.
+
+## 1. Try out numbers
+
+Edit `SupportMelodies.json`, then start the test server:
+
+```powershell
+$env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot'
+.\gradlew.bat runJarServer --no-daemon --console=plain
+```
+
+The `Settings in use` line shows the main values that loaded. Type `stop` to shut the server down,
+and restart it after every edit.
+
+## 2. Make them the defaults
+
+In `SupportMelodiesConfig.java`, find the section, such as `MiningBuff`, and change only the number:
+
+```java
+public double durationSeconds = 2.0;
+```
+
+This only affects new installs. A server that already has a `SupportMelodies.json` keeps its own numbers.
+
+## 3. Save to GitHub
+
+```powershell
+git status
+git add src/main/java/dev/hytalemodding/config/SupportMelodiesConfig.java
+git commit -m "Raise mining buff duration"
+git push
+```
+
+- `status` lists what you changed.
+- `add` picks what goes into the next save.
+- `commit` saves it on your computer, with a note.
+- `push` uploads your commits to GitHub.
+
+## 4. Release a new version
+
+GitHub can't build the mod, because the Ymmersive Melodies jar isn't ours to upload. So build it here
+and upload the result.
+
+1. Raise `version` in `gradle.properties`, for example from `0.1.0` to `0.1.1`.
+2. Build the jar:
+
+   ```powershell
+   $env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot'
+   .\gradlew.bat build
+   ```
+
+3. Commit and push. The build also updates `manifest.json`, so include it:
+
+   ```powershell
+   git add gradle.properties src/main/resources/manifest.json
+   git commit -m "Release 0.1.1"
+   git push
+   ```
+
+4. On the repository's GitHub page, open **Releases**, then **Draft a new release**.
+5. Create a tag named after the version, such as `v0.1.1`.
+6. Drag in `build/libs/SupportMelodies-0.1.1.jar` and publish.
