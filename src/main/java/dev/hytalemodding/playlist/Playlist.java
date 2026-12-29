@@ -1,0 +1,78 @@
+package dev.hytalemodding.playlist;
+
+import com.hypixel.hytale.codec.Codec;
+import com.hypixel.hytale.codec.KeyedCodec;
+import com.hypixel.hytale.codec.builder.BuilderCodec;
+
+import javax.annotation.Nonnull;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/**
+ * A named list of songs, in order.
+ *
+ * It remembers songs by ID, so a renamed song stays in the list. A deleted song's ID stays too, so anything that
+ * reads a playlist must expect IDs of songs that no longer exist.
+ */
+public class Playlist {
+
+    /** How a playlist is written to the player's save file. Renaming a key here would lose players' playlists. */
+    static final BuilderCodec<Playlist> CODEC = BuilderCodec.builder(Playlist.class, Playlist::new)
+        .append(new KeyedCodec<>("Name", Codec.STRING),
+            (playlist, value) -> playlist.name = value, playlist -> playlist.name).add()
+        .append(new KeyedCodec<>("Shuffle", Codec.BOOLEAN),
+            (playlist, value) -> playlist.shuffle = value, playlist -> playlist.shuffle).add()
+        .append(new KeyedCodec<>("Songs", Codec.STRING_ARRAY),
+            (playlist, value) -> playlist.songIds = new ArrayList<>(List.of(value)),
+            playlist -> playlist.songIds.toArray(String[]::new)).add()
+        .build();
+
+    private String name = "";
+    private boolean shuffle;
+    private List<String> songIds = new ArrayList<>();
+
+    /** For CODEC, which fills in the fields afterwards. */
+    private Playlist() {
+    }
+
+    Playlist(@Nonnull String name) {
+        this.name = name;
+    }
+
+    @Nonnull
+    Playlist copy() {
+        Playlist copy = new Playlist(name);
+        copy.shuffle = shuffle;
+        copy.songIds = new ArrayList<>(songIds);
+        return copy;
+    }
+
+    @Nonnull
+    public String name() {
+        return name;
+    }
+
+    public boolean shuffle() {
+        return shuffle;
+    }
+
+    public void setShuffle(boolean shuffle) {
+        this.shuffle = shuffle;
+    }
+
+    @Nonnull
+    public List<String> songIds() {
+        return Collections.unmodifiableList(songIds);
+    }
+
+    /** Adds a song at the end. Returns false if it is already in the playlist. */
+    public boolean add(@Nonnull String songId) {
+        return !songIds.contains(songId) && songIds.add(songId);
+    }
+
+    /** Returns false if the song isn't in the playlist. */
+    public boolean remove(@Nonnull String songId) {
+        return songIds.remove(songId);
+    }
+}

@@ -12,12 +12,16 @@ import dev.hytalemodding.aura.BuffProfile;
 import dev.hytalemodding.aura.MiningBuffSystem;
 import dev.hytalemodding.aura.SpeedBuff;
 import dev.hytalemodding.command.ChangeConfigCommand;
+import dev.hytalemodding.command.PlaylistCommand;
 import dev.hytalemodding.config.CoopSupportMelodiesConfig;
 import dev.hytalemodding.config.SettingsUpdater;
 import dev.hytalemodding.instrument.InstrumentListener;
 import dev.hytalemodding.instrument.InstrumentMenu;
 import dev.hytalemodding.instrument.PlayingInstrument;
 import dev.hytalemodding.menu.SongListPage;
+import dev.hytalemodding.playlist.PlayerPlaylists;
+import dev.hytalemodding.playlist.PlaylistPlayer;
+import dev.hytalemodding.playlist.PlaylistRun;
 import dev.hytalemodding.song.SongLibrary;
 
 import javax.annotation.Nonnull;
@@ -66,7 +70,16 @@ public class CoopSupportMelodiesPlugin extends JavaPlugin {
         songLibrary = new SongLibrary(this.getDataDirectory(), this.getIdentifier().toString());
         InstrumentMenu.replaceRightClickPage(this, player -> new SongListPage(player, songLibrary));
 
+        // Registered with an ID and a codec, so unlike the marker above, this is written to the player's save file.
+        ComponentType<EntityStore, PlayerPlaylists> playlistsType = this.getEntityStoreRegistry()
+            .registerComponent(PlayerPlaylists.class, PlayerPlaylists.ID, PlayerPlaylists.CODEC);
+        ComponentType<EntityStore, PlaylistRun> runType =
+            this.getEntityStoreRegistry().registerComponent(PlaylistRun.class, PlaylistRun::new);
+        PlaylistPlayer playlistPlayer = new PlaylistPlayer(playlistsType, runType);
+        this.getEntityStoreRegistry().registerSystem(playlistPlayer);
+
         this.getCommandRegistry().registerCommand(new ChangeConfigCommand(config, this::applySettings));
+        this.getCommandRegistry().registerCommand(new PlaylistCommand(playlistsType, songLibrary, playlistPlayer));
     }
 
     /** The one buff profile for now. Playlists will supply their own profiles later. */

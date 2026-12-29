@@ -98,8 +98,12 @@ public class InstrumentListener extends EntityTickingSystem<EntityStore> {
         PlayingInstrument marker = chunk.getComponent(index, playingType);
         boolean wasPlaying = marker != null;
         boolean isPlaying = isPlaying(player, commandBuffer);
+        if (wasPlaying && !isPlaying && !isSilentTooLong(marker, dt)) {
+            return;
+        }
         if (wasPlaying == isPlaying) {
             if (isPlaying) {
+                marker.secondsSilent = -1f;
                 marker.secondsSincePulse += dt;
                 if (marker.secondsSincePulse >= config.aura.refreshIntervalSeconds) {
                     marker.secondsSincePulse = 0f;
@@ -125,6 +129,19 @@ public class InstrumentListener extends EntityTickingSystem<EntityStore> {
                 ? "[COOP-Support-Melodies] Started playing"
                 : "[COOP-Support-Melodies] Stopped playing"));
         }
+    }
+
+    /**
+     * A playlist has a very short gap between two songs, and a check can land right in it. So the music only counts
+     * as stopped after SongTimeoutMs of silence, and at least two checks.
+     */
+    private boolean isSilentTooLong(@Nonnull PlayingInstrument marker, float dt) {
+        if (marker.secondsSilent < 0f) {
+            marker.secondsSilent = 0f;
+            return false;
+        }
+        marker.secondsSilent += dt;
+        return marker.secondsSilent * 1000f >= config.detection.songTimeoutMs;
     }
 
     private boolean isPlaying(@Nonnull Ref<EntityStore> player, @Nonnull CommandBuffer<EntityStore> commandBuffer) {

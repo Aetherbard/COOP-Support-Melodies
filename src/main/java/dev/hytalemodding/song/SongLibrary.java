@@ -229,7 +229,7 @@ public class SongLibrary {
 
     /** Removes line breaks and other invisible characters, and shortens very long names. */
     @Nonnull
-    private static String cleanName(@Nonnull String name) {
+    public static String cleanName(@Nonnull String name) {
         String clean = name.replaceAll("\\p{C}", "").strip();
         return clean.length() <= MAX_NAME_LENGTH ? clean : clean.substring(0, MAX_NAME_LENGTH).strip();
     }
