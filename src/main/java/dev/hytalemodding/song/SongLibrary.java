@@ -1,7 +1,6 @@
 package dev.hytalemodding.song;
 
 import com.hypixel.hytale.logger.HytaleLogger;
-import dev.hytalemodding.config.CoopSupportMelodiesConfig;
 import dev.hytalemodding.instrument.UploadedMelodies;
 import org.bson.BsonDocument;
 import org.bson.BsonString;
@@ -31,13 +30,21 @@ public class SongLibrary {
     private static final HytaleLogger LOGGER = HytaleLogger.forEnclosingClass();
     private static final int MAX_NAME_LENGTH = 60;
 
+    /**
+     * The largest MIDI file a player can upload, in bytes, measured after unpacking.
+     *
+     * NOTE FOR CLAUDE: this is a deliberate exception to the rule that numbers belong in CoopSupportMelodiesConfig.
+     * It isn't a balance setting. It is a security limit that stops one upload from slowing down or filling up the
+     * server, so it stays here, where nobody can raise it by accident. The developer chose both this and the value.
+     */
+    private static final int MAX_MIDI_BYTES = 100_000;
+
     // Hytale treats "$Author" as a note for humans and ignores it, so we can keep the uploader's ID there.
     private static final String NAME_KEY = "Name";
     private static final String UPLOADER_KEY = "$Author";
 
     private final Path folder;
     private final String modId;
-    private final CoopSupportMelodiesConfig config;
 
     /** Songs by ID. This kind of map can be read by many worlds at once while an upload adds to it. */
     private final Map<String, Entry> songs = new ConcurrentHashMap<>();
@@ -45,10 +52,9 @@ public class SongLibrary {
     private record Entry(@Nonnull String name, @Nonnull String uploader) {
     }
 
-    public SongLibrary(@Nonnull Path modFolder, @Nonnull String modId, @Nonnull CoopSupportMelodiesConfig config) {
+    public SongLibrary(@Nonnull Path modFolder, @Nonnull String modId) {
         this.folder = modFolder.resolve("songs");
         this.modId = modId;
-        this.config = config;
     }
 
     /** The IDs of all uploaded songs. */
@@ -94,14 +100,22 @@ public class SongLibrary {
     /**
      * Checks, saves and loads a new song. This reads and writes files and waits for every world to finish its
      * current tick, so never call it on a world's thread.
-     * "synchronized" makes uploads take turns, so two at once can't both claim the same name.
+     * "synchronized" makes uploads take turns, so two at once can't both add the same song.
      *
      * @param typedName the name the player typed, or blank to use the file's name
      */
     @Nonnull
     public synchronized Song upload(@Nonnull UUID uploader, @Nonnull String typedName, @Nonnull String pasted)
         throws UploadException {
-        SongUpload upload = SongUpload.read(pasted, config.songs.maxUploadBytes);
+        SongUpload upload = SongUpload.read(pasted, MAX_MIDI_BYTES);
+        if (!UploadedMelodies.hasNotes(upload.midi())) {
+            throw new UploadException("That file isn't a MIDI song, or it has no notes in it.");
+        }
+        String copy = UploadedMelodies.findCopy(upload.midi());
+        if (copy != null) {
+            throw new UploadException("This song is already in the list, as \"" + copy + "\".");
+        }
+
         String name = cleanName(typedName.isBlank() ? upload.fileName() : typedName);
         if (name.isEmpty()) {
             throw new UploadException("Type a name for the song.");
@@ -109,9 +123,6 @@ public class SongLibrary {
         String owner = uploader.toString();
         if (songs.values().stream().anyMatch(song -> song.uploader().equals(owner) && song.name().equalsIgnoreCase(name))) {
             throw new UploadException("You already uploaded \"" + name + "\". Type a different name.");
-        }
-        if (!UploadedMelodies.hasNotes(upload.midi())) {
-            throw new UploadException("That file isn't a MIDI song, or it has no notes in it.");
         }
 
         // Capital letters only, because Hytale logs a warning about IDs with small letters after a "_".

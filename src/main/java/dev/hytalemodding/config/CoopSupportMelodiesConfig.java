@@ -24,7 +24,6 @@ public class CoopSupportMelodiesConfig {
     public volatile MiningBuff miningBuff = new MiningBuff();
     public volatile AttackBuff attackBuff = new AttackBuff();
     public volatile Messages messages = new Messages();
-    public volatile Songs songs = new Songs();
 
     /** Puts every setting back to its default. */
     public void resetToDefaults() {
@@ -39,7 +38,6 @@ public class CoopSupportMelodiesConfig {
         miningBuff = other.miningBuff;
         attackBuff = other.attackBuff;
         messages = other.messages;
-        songs = other.songs;
     }
 
     /** How we notice that someone is playing. */
@@ -140,17 +138,6 @@ public class CoopSupportMelodiesConfig {
             .build();
     }
 
-    /** Rules for songs that players upload. */
-    public static class Songs {
-        /** The largest MIDI file a player can upload, in bytes. Playing a very big song slows down the server. */
-        public long maxUploadBytes = 500_000L;
-
-        static final BuilderCodec<Songs> CODEC = BuilderCodec.builder(Songs.class, Songs::new)
-            .append(new KeyedCodec<>("MaxUploadBytes", Codec.LONG),
-                (section, value) -> section.maxUploadBytes = value, section -> section.maxUploadBytes).add()
-            .build();
-    }
-
     // A codec tells Hytale how to turn an object into JSON and back. This one joins the sections into one file,
     // in this order.
     public static final BuilderCodec<CoopSupportMelodiesConfig> CODEC =
@@ -169,7 +156,5 @@ public class CoopSupportMelodiesConfig {
                 (config, value) -> config.attackBuff = value, config -> config.attackBuff).add()
             .append(new KeyedCodec<>("Messages", Messages.CODEC),
                 (config, value) -> config.messages = value, config -> config.messages).add()
-            .append(new KeyedCodec<>("Songs", Songs.CODEC),
-                (config, value) -> config.songs = value, config -> config.songs).add()
             .build();
 }

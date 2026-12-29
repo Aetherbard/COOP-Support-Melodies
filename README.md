@@ -36,7 +36,6 @@ Edit it, then restart the server.
 | | `DamageMultiplier` | `1.5` is 50% more |
 | `Messages` | `ShowStartAndStop` | Chat messages when playing starts or stops |
 | | `ShowBuffGained` | Chat and console messages when someone gains a buff |
-| `Songs` | `MaxUploadBytes` | The largest MIDI file a player can upload. Playing a very big song slows down the server |
 
 **Updating the mod resets this file.** Each new version replaces every setting with its own defaults.
 Your previous file is kept next to it as `COOP-Support-Melodies.old.json`.

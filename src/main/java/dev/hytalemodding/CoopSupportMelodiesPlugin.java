@@ -63,7 +63,7 @@ public class CoopSupportMelodiesPlugin extends JavaPlugin {
         this.getEntityStoreRegistry().registerSystem(
             new InstrumentListener(settings, playingType, auraManager, () -> defaultProfile(settings)));
 
-        songLibrary = new SongLibrary(this.getDataDirectory(), this.getIdentifier().toString(), settings);
+        songLibrary = new SongLibrary(this.getDataDirectory(), this.getIdentifier().toString());
         InstrumentMenu.replaceRightClickPage(this, player -> new SongListPage(player, songLibrary));
 
         this.getCommandRegistry().registerCommand(new ChangeConfigCommand(config, this::applySettings));
