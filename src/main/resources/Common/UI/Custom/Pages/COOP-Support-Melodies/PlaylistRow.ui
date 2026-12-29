@@ -1,0 +1,43 @@
+$C = "../../Common.ui";
+
+@NormalStyle = (VerticalAlignment: Center);
+@PlayingStyle = (VerticalAlignment: Center, RenderBold: true);
+
+Group {
+    LayoutMode: Left;
+    Anchor: (Height: 32, Bottom: 6);
+
+    Label #Name {
+        FlexWeight: 1;
+        Padding: (Left: 8, Right: 8);
+        Style: @NormalStyle;
+    }
+
+    Label #Info {
+        Anchor: (Width: 90);
+        Style: (VerticalAlignment: Center, FontSize: 14, TextColor: #888888);
+    }
+
+    $C.@SmallSecondaryTextButton #Play {
+        @Anchor = (Width: 90);
+        @Text = "Play";
+    }
+
+    Group {
+        Anchor: (Width: 5);
+    }
+
+    $C.@SmallSecondaryTextButton #Edit {
+        @Anchor = (Width: 90);
+        @Text = "Edit";
+    }
+
+    Group {
+        Anchor: (Width: 5);
+    }
+
+    $C.@SmallSecondaryTextButton #Delete {
+        @Anchor = (Width: 100);
+        @Text = "Delete";
+    }
+}

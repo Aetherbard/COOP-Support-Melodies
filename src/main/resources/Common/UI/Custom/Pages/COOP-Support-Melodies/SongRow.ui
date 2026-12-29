@@ -1,0 +1,25 @@
+@NormalStyle = (
+    Hovered: (
+        Background: #000000(0.2)
+    )
+);
+
+@PlayingStyle = (
+    Default: (
+        LabelStyle: (RenderBold: true)
+    ),
+    Hovered: (
+        LabelStyle: (RenderBold: true),
+        Background: #000000(0.2)
+    )
+);
+
+Group {
+    LayoutMode: Left;
+
+    TextButton #Play {
+        Padding: (Full: 6);
+        Style: @NormalStyle;
+        FlexWeight: 1;
+    }
+}

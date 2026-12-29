@@ -15,7 +15,14 @@ import dev.hytalemodding.command.ChangeConfigCommand;
 import dev.hytalemodding.config.CoopSupportMelodiesConfig;
 import dev.hytalemodding.config.SettingsUpdater;
 import dev.hytalemodding.instrument.InstrumentListener;
+import dev.hytalemodding.instrument.InstrumentMenu;
 import dev.hytalemodding.instrument.PlayingInstrument;
+import dev.hytalemodding.menu.MenuServices;
+import dev.hytalemodding.menu.SongListPage;
+import dev.hytalemodding.playlist.PlayerPlaylists;
+import dev.hytalemodding.playlist.PlaylistPlayer;
+import dev.hytalemodding.playlist.PlaylistRun;
+import dev.hytalemodding.song.SongLibrary;
 
 import javax.annotation.Nonnull;
 import java.util.List;
@@ -30,6 +37,7 @@ public class CoopSupportMelodiesPlugin extends JavaPlugin {
     private static final String CONFIG_NAME = "COOP-Support-Melodies";
 
     private final Config<CoopSupportMelodiesConfig> config;
+    private SongLibrary songLibrary;
 
     public CoopSupportMelodiesPlugin(@Nonnull JavaPluginInit init) {
         super(init);
@@ -59,6 +67,19 @@ public class CoopSupportMelodiesPlugin extends JavaPlugin {
         this.getEntityStoreRegistry().registerSystem(
             new InstrumentListener(settings, playingType, auraManager, () -> defaultProfile(settings)));
 
+        songLibrary = new SongLibrary(this.getDataDirectory(), this.getIdentifier().toString());
+
+        // Registered with an ID and a codec, so unlike the marker above, this is written to the player's save file.
+        ComponentType<EntityStore, PlayerPlaylists> playlistsType = this.getEntityStoreRegistry()
+            .registerComponent(PlayerPlaylists.class, PlayerPlaylists.ID, PlayerPlaylists.CODEC);
+        ComponentType<EntityStore, PlaylistRun> runType =
+            this.getEntityStoreRegistry().registerComponent(PlaylistRun.class, PlaylistRun::new);
+        PlaylistPlayer playlistPlayer = new PlaylistPlayer(playlistsType, runType);
+        this.getEntityStoreRegistry().registerSystem(playlistPlayer);
+
+        MenuServices menuServices = new MenuServices(songLibrary, playlistPlayer);
+        InstrumentMenu.replaceRightClickPage(this, player -> new SongListPage(player, menuServices));
+
         this.getCommandRegistry().registerCommand(new ChangeConfigCommand(config, this::applySettings));
     }
 
@@ -74,6 +95,7 @@ public class CoopSupportMelodiesPlugin extends JavaPlugin {
     @Override
     protected void start() {
         applySettings();
+        songLibrary.loadAll();
     }
 
     /** Runs at startup and after every /changeconfig. Other values need no work: they are read when used. */

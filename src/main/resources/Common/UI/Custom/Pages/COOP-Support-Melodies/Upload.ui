@@ -1,0 +1,73 @@
+$C = "../../Common.ui";
+
+$C.@PageOverlay {}
+
+$C.@Container {
+    Anchor: (Width: 600, Height: 520);
+
+    #Title {
+        $C.@Title {
+            @Text = "Upload a song";
+        }
+    }
+
+    #Content {
+        LayoutMode: Top;
+
+        Label {
+            Anchor: (Height: 48);
+            Padding: (Horizontal: 6);
+            Style: (Wrap: true);
+            Text: "1. Send the link to chat, then click it there. The web page turns a MIDI file into text you can copy.";
+        }
+
+        $C.@SecondaryTextButton #SendLink {
+            @Anchor = (Top: 6);
+            Text: "Send the link to chat";
+        }
+
+        Label {
+            Anchor: (Top: 14, Height: 24);
+            Padding: (Horizontal: 6);
+            Text: "2. Paste that text here.";
+        }
+
+        $C.@MultilineTextField #Text {
+            Anchor: (Top: 6, Height: 100);
+            PlaceholderText: "Click here, then press Ctrl+V";
+        }
+
+        $C.@TextField #Name {
+            @Anchor = (Top: 8);
+            MaxLength: 60;
+            PlaceholderText: "Song name (leave empty to use the file's name)";
+        }
+
+        Label #Status {
+            Anchor: (Top: 8, Height: 48);
+            Padding: (Horizontal: 6);
+            Style: (Wrap: true);
+        }
+
+        Group {
+            LayoutMode: Left;
+            Anchor: (Top: 8);
+
+            $C.@SecondaryTextButton #Back {
+                Text: "Back to songs";
+                FlexWeight: 1;
+            }
+
+            Group {
+                Anchor: (Width: 5);
+            }
+
+            $C.@TextButton #Upload {
+                Text: "Upload";
+                FlexWeight: 1;
+            }
+        }
+    }
+}
+
+$C.@BackButton {}

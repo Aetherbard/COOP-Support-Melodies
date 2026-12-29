@@ -1,0 +1,9 @@
+Group {
+    LayoutMode: Left;
+
+    Label #Heading {
+        Style: (FontSize: 14, TextColor: #888888, RenderItalics: true);
+        Padding: (Left: 8, Top: 2);
+        FlexWeight: 1;
+    }
+}

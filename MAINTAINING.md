@@ -95,5 +95,24 @@ and upload the result.
    ```
 
 4. On the repository's GitHub page, open **Releases**, then **Draft a new release**.
-5. Create a tag named after the version, such as `v0.1.2`.
+5. Create a tag named after the version, such as `0.1.2`.
 6. Drag in `build/libs/COOP-Support-Melodies-0.1.2.jar` and publish.
+
+## 5. Change the upload web page
+
+`docs/index.html` is the page that players open from the game to upload a song:
+<https://aetherbard.github.io/COOP-Support-Melodies/>
+
+GitHub Pages publishes it from the `docs` folder on `main`. To set that up once:
+
+1. The repository must be public. Free GitHub accounts can't publish a page from a private one.
+2. On the repository's GitHub page, open **Settings**, then **Pages**.
+3. Under **Deploy from a branch**, choose `main` and `/docs`, then save.
+
+After that, any change to the page goes live a few minutes after you push it to `main`.
+
+- **Try it first:** double-click `docs/index.html` to open it from your PC. It works the same there.
+- **Keep the address.** Every copy of the mod that people have installed links to it, so renaming the repository
+  or your GitHub account breaks their link.
+- **Keep the text format.** `SongUpload.java` reads what this page makes, and older versions of the mod keep using
+  the newest page.

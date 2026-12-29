@@ -15,6 +15,23 @@ You need a Hytale 0.8.x server (0.8.3 or newer) and the Ymmersive Melodies mod.
 2. Put it in the server's `mods` folder, next to the Ymmersive Melodies jar.
 3. Start the server.
 
+## Songs
+
+Right-click with an instrument to open the song list, then click a song to pick it.
+
+**To add your own MIDI files,** press **Upload a song**. It links to a
+[web page](https://aetherbard.github.io/COOP-Support-Melodies/) that turns a file into text to paste into the game.
+Files can be up to 100 KB. Everyone on the server can play every uploaded song.
+
+To rename or delete one, pick it and press **Edit**. Only its uploader, operators and the host of a co-op world can.
+Server owners can allow others with the permission `coopsupportmelodies.editanysong`.
+
+## Playlists
+
+Press **Playlists** in the song list to make and edit your own. Tick songs to add them, and drag them into order.
+Click a playlist in the song list to play it. It starts over after the last song until you stop it, and it can shuffle.
+Playlists are saved with your player on that server, and only you can see them.
+
 ## Settings
 
 The first start creates `COOP-Support-Melodies.json` in this mod's own folder inside `mods`.

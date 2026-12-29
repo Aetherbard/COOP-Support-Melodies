@@ -1,0 +1,98 @@
+$C = "../../Common.ui";
+
+$C.@PageOverlay {}
+
+$C.@Container {
+    Anchor: (Width: 500, Height: 700);
+
+    #Title {
+        $C.@Title {
+            @Text = "Songs";
+        }
+    }
+
+    #Content {
+        LayoutMode: Top;
+
+        $C.@TextField #Search {
+            @Anchor = (Bottom: 4);
+            PlaceholderText: "Search";
+            AutoFocus: true;
+        }
+
+        Group #Songs {
+            FlexWeight: 1;
+            LayoutMode: TopScrolling;
+            ScrollbarStyle: $C.@DefaultScrollbarStyle;
+        }
+
+        Label #Status {
+            Anchor: (Top: 10, Height: 24);
+            Padding: (Horizontal: 8);
+        }
+
+        Group {
+            LayoutMode: Left;
+            Anchor: (Top: 8);
+
+            Group {
+                FlexWeight: 1;
+
+                $C.@TextButton #Stop {
+                    Text: "Stop";
+                }
+
+                // Covers the button while it is greyed out, to show why. Almost clear, so that it still counts
+                // as something the mouse can touch.
+                Group #StopBlocked {
+                    Visible: false;
+                    Anchor: (Full: 0);
+                    Background: #000000(0.01);
+                    TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+                    TooltipText: "Play a song first, then you can stop it.";
+                }
+            }
+
+            Group {
+                Anchor: (Width: 5);
+            }
+
+            Group {
+                FlexWeight: 1;
+
+                $C.@TextButton #Edit {
+                    Text: "Edit";
+                }
+
+                // The same kind of cover as #StopBlocked. The reason differs, so the server fills it in.
+                Group #EditBlocked {
+                    Visible: false;
+                    Anchor: (Full: 0);
+                    Background: #000000(0.01);
+                    TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+                }
+            }
+        }
+
+        Group {
+            LayoutMode: Left;
+            Anchor: (Top: 5);
+
+            $C.@SecondaryTextButton #Upload {
+                Text: "Upload a song";
+                FlexWeight: 1;
+            }
+
+            Group {
+                Anchor: (Width: 5);
+            }
+
+            $C.@SecondaryTextButton #Playlists {
+                Text: "Playlists";
+                FlexWeight: 1;
+            }
+        }
+    }
+}
+
+$C.@BackButton {}
