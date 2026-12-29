@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upload a song · COOP-Support-Melodies</title>
+<!-- Everything happens in the browser. This rule makes the browser itself refuse to send anything anywhere. -->
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; padding: 48px 20px;
+    background: #101722; color: #d6e4ee;
+    font: 17px/1.5 "Nunito Sans", "Segoe UI", system-ui, sans-serif;
+  }
+  main { max-width: 560px; margin: 0 auto; }
+  h1 { font-size: 28px; line-height: 1.2; margin: 0 0 8px; }
+  .intro { margin: 0 0 32px; color: #96a9be; }
+  ol { list-style: none; margin: 0; padding: 0; }
+  li { padding: 20px 0; border-top: 1px solid #263449; }
+  h2 { font-size: 18px; margin: 0 0 12px; }
+  p { margin: 0; }
+  .button, button {
+    display: inline-block; padding: 11px 24px; border: 2px solid #5b8bc9; border-radius: 6px;
+    background: #41679f; color: #fff; font: inherit; font-weight: 700; cursor: pointer;
+  }
+  .button:hover, button:hover:enabled { background: #4d79b8; }
+  button:disabled { background: #1c2636; border-color: #2d3c53; color: #7f93a6; cursor: default; }
+  /* The real file box is ugly and can't be styled, so its label is drawn as the button instead. */
+  input[type=file] { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  input[type=file]:focus-visible + .button, button:focus-visible { outline: 3px solid #f0c674; outline-offset: 3px; }
+  .message { margin-top: 12px; min-height: 1.5em; overflow-wrap: anywhere; }
+  .message.error { color: #ff9d8f; }
+  .message.good { color: #9fdc9a; }
+  textarea { width: 100%; height: 90px; margin-top: 12px; background: #0b111a; color: inherit; border: 1px solid #2d3c53; border-radius: 6px; }
+  .privacy { padding-top: 20px; border-top: 1px solid #263449; color: #96a9be; font-size: 15px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Upload a song</h1>
+  <p class="intro">Play your own MIDI files on Hytale servers that use COOP-Support-Melodies.</p>
+
+  <ol>
+    <li>
+      <h2>1. Choose a MIDI file</h2>
+      <input type="file" id="file" accept=".mid,.midi,audio/midi,audio/x-midi">
+      <label class="button" for="file">Choose file</label>
+      <p class="message" id="fileMessage" role="status"></p>
+    </li>
+    <li>
+      <h2>2. Copy it as text</h2>
+      <button id="copy" type="button" disabled>Copy</button>
+      <p class="message" id="copyMessage" role="status"></p>
+      <textarea id="text" readonly hidden aria-label="Song as text"></textarea>
+    </li>
+    <li>
+      <h2>3. Paste it in the game</h2>
+      <p>Right-click your instrument, choose <strong>Upload a song</strong>, click the box and press Ctrl+V.</p>
+    </li>
+  </ol>
+
+  <p class="privacy">Your file stays on your computer. This page doesn't send it anywhere.</p>
+</main>
+
+<script>
+  "use strict";
+  const byId = id => document.getElementById(id);
+  let songText = "";
+
+  function show(element, text, kind = "") {
+    element.textContent = text;
+    element.className = "message " + kind;
+  }
+
+  // The mod reads this format in SongUpload.java, so the two must always agree:
+  // CSM1:<file name>:<the MIDI file, compressed with gzip, as base64>
+  async function toText(name, bytes) {
+    const zipped = new Blob([bytes]).stream().pipeThrough(new CompressionStream("gzip"));
+    const data = new Uint8Array(await new Response(zipped).arrayBuffer());
+    let binary = "";
+    // In pieces, because browsers can't take a whole big file as one list of arguments.
+    for (let i = 0; i < data.length; i += 8192) {
+      binary += String.fromCharCode(...data.subarray(i, i + 8192));
+    }
+    return "CSM1:" + encodeURIComponent(name) + ":" + btoa(binary);
+  }
+
+  byId("file").addEventListener("change", async event => {
+    const file = event.target.files[0];
+    if (!file) return;
+    songText = "";
+    byId("copy").disabled = true;
+    byId("text").hidden = true;
+    show(byId("copyMessage"), "");
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      // Every MIDI file starts with these four letters, whatever the file is called.
+      if (String.fromCharCode(...bytes.subarray(0, 4)) !== "MThd") {
+        show(byId("fileMessage"), file.name + " isn't a MIDI file. Choose one that ends in .mid or .midi.", "error");
+        return;
+      }
+      songText = await toText(file.name.replace(/\.[^.]*$/, ""), bytes);
+      show(byId("fileMessage"), file.name + " is ready.", "good");
+      byId("copy").disabled = false;
+    } catch (error) {
+      console.error(error);
+      show(byId("fileMessage"), typeof CompressionStream === "undefined"
+        ? "This browser is too old for this page. Update it or try another one."
+        : "Couldn't read that file. Try choosing it again.", "error");
+    } finally {
+      // Lets the player choose the same file again after changing it.
+      event.target.value = "";
+    }
+  });
+
+  byId("copy").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(songText);
+      show(byId("copyMessage"), "Copied. Go back to the game and paste it.", "good");
+    } catch {
+      // Some browsers block copying, so let the player do it by hand.
+      const box = byId("text");
+      box.hidden = false;
+      box.value = songText;
+      box.focus();
+      box.select();
+      show(byId("copyMessage"), "Your browser blocked copying. Press Ctrl+C to copy the text below.", "error");
+    }
+  });
+</script>
+</body>
+</html>
