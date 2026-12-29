@@ -59,7 +59,7 @@ public class CoopSupportMelodiesConfig {
     /** Settings shared by every buff. */
     public static class Aura {
         /** How far, in blocks, the aura reaches from the musician. */
-        public double radiusBlocks = 10.0;
+        public double radiusBlocks = 23.0;
 
         /** How often, in seconds, buffs are refreshed. Keep every buff's DurationSeconds longer than this. */
         public double refreshIntervalSeconds = 1.0;
@@ -82,7 +82,7 @@ public class CoopSupportMelodiesConfig {
         public double durationSeconds = 2.0;
 
         /** Movement speed while buffed. 2.0 means twice as fast. */
-        public double speedMultiplier = 2.0;
+        public double speedMultiplier = 1.3;
 
         static final BuilderCodec<SpeedBuff> CODEC = BuilderCodec.builder(SpeedBuff.class, SpeedBuff::new)
             .append(new KeyedCodec<>("DurationSeconds", Codec.DOUBLE),
@@ -97,7 +97,7 @@ public class CoopSupportMelodiesConfig {
         public double durationSeconds = 2.0;
 
         /** Damage per hit on a block while buffed. 1.5 means 50% more. */
-        public double blockDamageMultiplier = 1.5;
+        public double blockDamageMultiplier = 2.0;
 
         static final BuilderCodec<MiningBuff> CODEC = BuilderCodec.builder(MiningBuff.class, MiningBuff::new)
             .append(new KeyedCodec<>("DurationSeconds", Codec.DOUBLE),
@@ -109,7 +109,7 @@ public class CoopSupportMelodiesConfig {
 
     public static class AttackBuff {
         /** How long, in seconds, the buff lasts after the music stops or the player leaves the aura. */
-        public double durationSeconds = 30.0;
+        public double durationSeconds = 2.0;
 
         /** Damage dealt while buffed. 1.5 means 50% more. */
         public double damageMultiplier = 1.5;
