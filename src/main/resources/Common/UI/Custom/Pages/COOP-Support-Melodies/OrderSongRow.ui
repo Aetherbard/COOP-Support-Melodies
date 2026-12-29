@@ -1,0 +1,37 @@
+$C = "../../Common.ui";
+
+@NormalStyle = (VerticalAlignment: Center);
+@MissingStyle = (VerticalAlignment: Center, RenderBold: true, RenderItalics: true);
+
+Group {
+    LayoutMode: Left;
+    Anchor: (Height: 34);
+
+    ReorderableListGrip #Grip {
+        Anchor: (Width: 34, Height: 34);
+        HoveredBackground: #ffffff20;
+
+        Label {
+            Anchor: (Full: 0);
+            Style: (HorizontalAlignment: Center, VerticalAlignment: Center, RenderBold: true);
+            Text: "=";
+        }
+    }
+
+    Label #Position {
+        Anchor: (Width: 42);
+        Style: (VerticalAlignment: Center);
+    }
+
+    Label #Name {
+        FlexWeight: 1;
+        Padding: (Right: 6);
+        Style: @NormalStyle;
+    }
+
+    $C.@SmallSecondaryTextButton #Remove {
+        @Anchor = (Width: 44, Top: 1);
+        @Text = "X";
+        Padding: (Horizontal: 0);
+    }
+}

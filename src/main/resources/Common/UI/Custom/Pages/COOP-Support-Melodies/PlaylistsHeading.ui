@@ -1,0 +1,21 @@
+// Looks like the other headings, but can be clicked. It gets brighter when the mouse is on it.
+@TextStyle = (FontSize: 14, TextColor: #888888, RenderItalics: true);
+
+Group {
+    LayoutMode: Left;
+
+    TextButton #Open {
+        FlexWeight: 1;
+        Padding: (Left: 8, Top: 2);
+        Text: "Playlists";
+        Style: (
+            Default: (
+                LabelStyle: @TextStyle
+            ),
+            Hovered: (
+                LabelStyle: (...@TextStyle, TextColor: #ffffff),
+                Background: #000000(0.2)
+            )
+        );
+    }
+}

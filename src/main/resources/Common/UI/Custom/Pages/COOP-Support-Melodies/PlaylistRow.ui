@@ -27,6 +27,15 @@ Group {
         Anchor: (Width: 5);
     }
 
+    $C.@SmallSecondaryTextButton #Edit {
+        @Anchor = (Width: 90);
+        @Text = "Edit";
+    }
+
+    Group {
+        Anchor: (Width: 5);
+    }
+
     $C.@SmallSecondaryTextButton #Delete {
         @Anchor = (Width: 100);
         @Text = "Delete";

@@ -13,6 +13,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import dev.hytalemodding.instrument.InstrumentSongs;
 
 import javax.annotation.Nonnull;
+import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -32,7 +33,17 @@ public class PlaylistPlayer extends EntityTickingSystem<EntityStore> {
         this.runType = runType;
     }
 
-    /** The player's saved playlists. A player who has none yet gets an empty set. */
+    /** The player's playlists, only to look at. Unlike playlistsOf, this is always safe to call. */
+    @Nonnull
+    public List<Playlist> readPlaylists(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> player) {
+        PlayerPlaylists playlists = store.getComponent(player, playlistsType);
+        return playlists == null ? List.of() : playlists.all();
+    }
+
+    /**
+     * The player's saved playlists, to change them. A player who has none yet gets an empty set. That counts as
+     * a change to the player, so this must not be called while the server is looping over players.
+     */
     @Nonnull
     public PlayerPlaylists playlistsOf(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> player) {
         return store.ensureAndGetComponent(player, playlistsType);

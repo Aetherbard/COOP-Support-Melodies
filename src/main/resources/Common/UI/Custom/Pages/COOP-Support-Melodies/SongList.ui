@@ -35,9 +35,22 @@ $C.@Container {
             LayoutMode: Left;
             Anchor: (Top: 8);
 
-            $C.@TextButton #Stop {
-                Text: "Stop";
+            Group {
                 FlexWeight: 1;
+
+                $C.@TextButton #Stop {
+                    Text: "Stop";
+                }
+
+                // Covers the button while it is greyed out, to show why. Almost clear, so that it still counts
+                // as something the mouse can touch.
+                Group #StopBlocked {
+                    Visible: false;
+                    Anchor: (Full: 0);
+                    Background: #000000(0.01);
+                    TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+                    TooltipText: "Play a song first, then you can stop it.";
+                }
             }
 
             Group {
@@ -51,8 +64,7 @@ $C.@Container {
                     Text: "Edit";
                 }
 
-                // Covers the button while it is greyed out, to show why. Almost clear, so that it still counts
-                // as something the mouse can touch.
+                // The same kind of cover as #StopBlocked. The reason differs, so the server fills it in.
                 Group #EditBlocked {
                     Visible: false;
                     Anchor: (Full: 0);

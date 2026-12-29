@@ -68,6 +68,10 @@ public class Playlist {
         return shuffle;
     }
 
+    void setName(@Nonnull String name) {
+        this.name = name;
+    }
+
     public void setShuffle(boolean shuffle) {
         this.shuffle = shuffle;
     }
@@ -77,13 +81,27 @@ public class Playlist {
         return Collections.unmodifiableList(songIds);
     }
 
-    /** Adds a song at the end. Returns false if it is already in the playlist. */
-    public boolean add(@Nonnull String songId) {
-        return !songIds.contains(songId) && songIds.add(songId);
+    /** Adds a song at the end. Does nothing if it is already in the playlist. */
+    public void add(@Nonnull String songId) {
+        if (!songIds.contains(songId)) {
+            songIds.add(songId);
+        }
     }
 
-    /** Returns false if the song isn't in the playlist. */
-    public boolean remove(@Nonnull String songId) {
-        return songIds.remove(songId);
+    /**
+     * Moves a song to another place. Positions count from 0, and the target is where the song ends up.
+     * Returns false if there is no such position.
+     */
+    public boolean move(int source, int target) {
+        int size = songIds.size();
+        if (source < 0 || source >= size || target < 0 || target >= size) {
+            return false;
+        }
+        songIds.add(target, songIds.remove(source));
+        return true;
+    }
+
+    public void remove(@Nonnull String songId) {
+        songIds.remove(songId);
     }
 }

@@ -22,7 +22,7 @@ import dev.hytalemodding.playlist.PlaylistException;
 import javax.annotation.Nonnull;
 import java.util.List;
 
-/** Shows a player their own playlists, to play, make or delete one. */
+/** Shows a player their own playlists, to play, edit, make or delete one. */
 public class PlaylistsPage extends InteractiveCustomUIPage<PlaylistsPage.Input> {
 
     private static final String FOLDER = "Pages/COOP-Support-Melodies/";
@@ -67,8 +67,13 @@ public class PlaylistsPage extends InteractiveCustomUIPage<PlaylistsPage.Input> 
         try {
             switch (input.action) {
                 case "Create" -> {
-                    status = "Created: " + playlists.create(input.name).name();
-                    ui.set("#NewName.Value", "");
+                    // A new playlist is empty, so go straight to where the player can add songs.
+                    Pages.open(ref, store, new EditPlaylistPage(playerRef, services, playlists.create(input.name)));
+                    return;
+                }
+                case "Edit" -> {
+                    Pages.open(ref, store, new EditPlaylistPage(playerRef, services, playlists.require(input.playlistId)));
+                    return;
                 }
                 case "Play" -> {
                     Playlist playlist = playlists.require(input.playlistId);
@@ -98,7 +103,7 @@ public class PlaylistsPage extends InteractiveCustomUIPage<PlaylistsPage.Input> 
         boolean confirming = "Delete".equals(input.action) && status.isEmpty();
         ui.set("#Main.Visible", !confirming);
         ui.set("#Confirm.Visible", confirming);
-        // Rebuilt every time, because chat commands or the end of a song may have changed something as well.
+        // Rebuilt every time, because the music may have changed or stopped by itself since the last time.
         fillList(ref, store, ui, events);
         ui.set("#Status.Text", status);
         sendUpdate(ui, events, false);
@@ -121,14 +126,13 @@ public class PlaylistsPage extends InteractiveCustomUIPage<PlaylistsPage.Input> 
             ui.set(row + " #Name.Text", playlist.name() + (playing ? " (playing)" : ""));
             ui.set(row + " #Name.Style", playing ? PLAYING_STYLE : NORMAL_STYLE);
             ui.set(row + " #Info.Text", songs + (songs == 1 ? " song" : " songs"));
-            for (String button : new String[]{"Play", "Delete"}) {
+            for (String button : new String[]{"Play", "Edit", "Delete"}) {
                 events.addEventBinding(CustomUIEventBindingType.Activating, row + " #" + button,
                     EventData.of("Action", button).append("Playlist", playlist.id()));
             }
         }
         if (playlists.isEmpty()) {
-            ui.append("#Playlists", FOLDER + "SongHeading.ui");
-            ui.set("#Playlists[0] #Heading.Text", "You have no playlists yet. Type a name below to make one.");
+            SongRows.addHeading(ui, "#Playlists", 0, "You have no playlists yet. Type a name below to make one.");
         }
     }
 

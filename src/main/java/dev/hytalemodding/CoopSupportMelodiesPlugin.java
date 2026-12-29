@@ -12,7 +12,6 @@ import dev.hytalemodding.aura.BuffProfile;
 import dev.hytalemodding.aura.MiningBuffSystem;
 import dev.hytalemodding.aura.SpeedBuff;
 import dev.hytalemodding.command.ChangeConfigCommand;
-import dev.hytalemodding.command.PlaylistCommand;
 import dev.hytalemodding.config.CoopSupportMelodiesConfig;
 import dev.hytalemodding.config.SettingsUpdater;
 import dev.hytalemodding.instrument.InstrumentListener;
@@ -82,7 +81,6 @@ public class CoopSupportMelodiesPlugin extends JavaPlugin {
         InstrumentMenu.replaceRightClickPage(this, player -> new SongListPage(player, menuServices));
 
         this.getCommandRegistry().registerCommand(new ChangeConfigCommand(config, this::applySettings));
-        this.getCommandRegistry().registerCommand(new PlaylistCommand(playlistsType, songLibrary, playlistPlayer));
     }
 
     /** The one buff profile for now. Playlists will supply their own profiles later. */

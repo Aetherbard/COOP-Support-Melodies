@@ -15,6 +15,8 @@ import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import dev.hytalemodding.instrument.InstrumentSongs;
+import dev.hytalemodding.playlist.Playlist;
+import dev.hytalemodding.playlist.PlaylistException;
 import dev.hytalemodding.song.Song;
 import dev.hytalemodding.song.SongPermissions;
 
@@ -26,7 +28,8 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * The menu that opens when a player right-clicks an instrument: every song, with search, play, stop and edit.
+ * The menu that opens when a player right-clicks an instrument: the player's playlists
+ * and every song, with search, play, stop and edit.
  *
  * The page's look is in the .ui files. This class fills it in and reacts to clicks.
  * The game locks the page after a click until we answer, so every click must end in sendUpdate or a new page.
@@ -37,11 +40,16 @@ public class SongListPage extends InteractiveCustomUIPage<SongListPage.Input> {
     private static final Value<String> NORMAL_STYLE = Value.ref(FOLDER + "SongRow.ui", "NormalStyle");
     private static final Value<String> PLAYING_STYLE = Value.ref(FOLDER + "SongRow.ui", "PlayingStyle");
 
+    private static final String NO_INSTRUMENT = "Hold an instrument to play a song.";
+
     private String search = "";
     private String playingId = "";
+    /** The playlist that the current song belongs to, or "" if the song was picked on its own. */
+    private String playingPlaylistId = "";
 
     /** Where each visible song is in the list, so we can restyle one row without rebuilding them all. */
-    private final Map<String, Integer> rowOfSong = new HashMap<>();
+    private Map<String, Integer> rowOfSong = Map.of();
+    private final Map<String, Integer> rowOfPlaylist = new HashMap<>();
 
     private final MenuServices services;
 
@@ -59,6 +67,10 @@ public class SongListPage extends InteractiveCustomUIPage<SongListPage.Input> {
         this.notice = notice;
     }
 
+    /**
+     * A right-click opens this page while the server is looping over all players. Only reading is allowed then:
+     * anything that changes a component throws an error, and the server removes the player.
+     */
     @Override
     public void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder ui,
                       @Nonnull UIEventBuilder events, @Nonnull Store<EntityStore> store) {
@@ -72,9 +84,11 @@ public class SongListPage extends InteractiveCustomUIPage<SongListPage.Input> {
         events.addEventBinding(CustomUIEventBindingType.Activating, "#Playlists", EventData.of("Action", "Playlists"));
 
         List<Song> songs = InstrumentSongs.list(store, services.library()::uploaderOf);
+        List<Playlist> playlists = services.playlistPlayer().readPlaylists(store, ref);
         playingId = currentSong(ref, songs);
-        fillList(songs, ui, events);
-        showStatus(songs, ui);
+        playingPlaylistId = services.playlistPlayer().playingId(store, ref);
+        fillList(playlists, songs, ui, events);
+        showStatus(playlists, songs, ui);
         if (notice != null) {
             ui.set("#Status.Text", notice);
         }
@@ -94,6 +108,7 @@ public class SongListPage extends InteractiveCustomUIPage<SongListPage.Input> {
         UICommandBuilder ui = new UICommandBuilder();
         UIEventBuilder events = new UIEventBuilder();
         List<Song> songs = InstrumentSongs.list(store, services.library()::uploaderOf);
+        List<Playlist> playlists = services.playlistPlayer().readPlaylists(store, ref);
 
         if ("Edit".equals(input.action)) {
             Song song = find(songs, playingId);
@@ -101,7 +116,7 @@ public class SongListPage extends InteractiveCustomUIPage<SongListPage.Input> {
             if (problem == null) {
                 Pages.open(ref, store, new EditSongPage(playerRef, services, song));
             } else {
-                showStatus(songs, ui);
+                showStatus(playlists, songs, ui);
                 ui.set("#Status.Text", problem);
                 sendUpdate(ui, events, false);
             }
@@ -110,81 +125,108 @@ public class SongListPage extends InteractiveCustomUIPage<SongListPage.Input> {
 
         if (input.search != null) {
             search = input.search.trim().toLowerCase(Locale.ROOT);
-            fillList(songs, ui, events);
+            fillList(playlists, songs, ui, events);
         } else {
             Song picked = find(songs, input.songId);
-            boolean holdingInstrument = true;
-            if (picked != null) {
-                holdingInstrument = InstrumentSongs.play(ref, picked);
+            String problem = null;
+            if (input.playlistId != null) {
+                problem = playPlaylist(ref, store, input.playlistId);
+            } else if (picked != null) {
+                problem = InstrumentSongs.play(ref, picked) ? null : NO_INSTRUMENT;
             } else if ("Stop".equals(input.action)) {
-                holdingInstrument = InstrumentSongs.stop(ref);
+                problem = InstrumentSongs.stop(ref) ? null : NO_INSTRUMENT;
+            } else if (input.songId != null) {
+                problem = "That song is no longer available.";
             }
 
-            styleRow(playingId, NORMAL_STYLE, ui);
+            stylePlayingRows(NORMAL_STYLE, ui);
             playingId = currentSong(ref, songs);
-            styleRow(playingId, PLAYING_STYLE, ui);
+            playingPlaylistId = services.playlistPlayer().playingId(store, ref);
+            stylePlayingRows(PLAYING_STYLE, ui);
 
-            if (!holdingInstrument) {
-                ui.set("#Status.Text", "Hold an instrument to play a song.");
-            } else if (picked == null && input.songId != null) {
-                ui.set("#Status.Text", "That song is no longer available.");
-            } else {
-                showStatus(songs, ui);
+            showStatus(playlists, songs, ui);
+            if (problem != null) {
+                ui.set("#Status.Text", problem);
             }
         }
         sendUpdate(ui, events, false);
     }
 
-    /** Rebuilds the rows, keeping only songs that match the search. */
-    private void fillList(@Nonnull List<Song> songs, @Nonnull UICommandBuilder ui, @Nonnull UIEventBuilder events) {
+    /** Starts a playlist. Returns why that didn't work, or null if it did. */
+    @Nullable
+    private String playPlaylist(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull String id) {
+        try {
+            services.playlistPlayer().play(store, ref, services.playlistPlayer().playlistsOf(store, ref).require(id));
+            return null;
+        } catch (PlaylistException e) {
+            return e.getMessage();
+        }
+    }
+
+    /** Rebuilds the rows: playlists first, then songs. Only names that match the search are kept. */
+    private void fillList(@Nonnull List<Playlist> playlists, @Nonnull List<Song> songs,
+                          @Nonnull UICommandBuilder ui, @Nonnull UIEventBuilder events) {
         ui.clear("#Songs");
-        rowOfSong.clear();
+        int rows = fillPlaylists(playlists, ui, events);
+        rowOfSong = SongRows.fill(ui, "#Songs", rows, FOLDER + "SongRow.ui", songs, search, (row, song) -> {
+            ui.set(row + " #Play.Text", song.name());
+            events.addEventBinding(CustomUIEventBindingType.Activating, row + " #Play", EventData.of("Song", song.id()));
+        });
+        stylePlayingRows(PLAYING_STYLE, ui);
+    }
 
-        List<Song> matches = songs.stream()
-            .filter(song -> song.name().toLowerCase(Locale.ROOT).contains(search))
-            .toList();
-
-        int row = 0;
-        Boolean section = null;
-        for (Song song : matches) {
-            // The songs arrive sorted, so a heading is needed whenever the kind of song changes.
-            if (section == null || section != song.builtIn()) {
-                section = song.builtIn();
-                addHeading(row++, section ? "Built-in songs" : "Uploaded songs", ui);
-            }
-            String selector = "#Songs[" + row + "] #Play";
+    /** Returns how many rows it added. */
+    private int fillPlaylists(@Nonnull List<Playlist> playlists, @Nonnull UICommandBuilder ui, @Nonnull UIEventBuilder events) {
+        rowOfPlaylist.clear();
+        List<Playlist> found = playlists.stream()
+            .filter(playlist -> playlist.name().toLowerCase(Locale.ROOT).contains(search)).toList();
+        // Without a search, the heading is there even if there are no playlists yet, because it is also a button.
+        if (found.isEmpty() && !search.isEmpty()) {
+            return 0;
+        }
+        ui.append("#Songs", FOLDER + "PlaylistsHeading.ui");
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#Songs[0] #Open", EventData.of("Action", "Playlists"));
+        int row = 1;
+        for (Playlist playlist : found) {
+            String selector = "#Songs[" + row + "]";
             ui.append("#Songs", FOLDER + "SongRow.ui");
-            ui.set(selector + ".Text", song.name());
-            events.addEventBinding(CustomUIEventBindingType.Activating, selector, EventData.of("Song", song.id()));
-            rowOfSong.put(song.id(), row++);
+            ui.set(selector + " #Play.Text", playlist.name());
+            events.addEventBinding(CustomUIEventBindingType.Activating, selector + " #Play",
+                EventData.of("Playlist", playlist.id()));
+            rowOfPlaylist.put(playlist.id(), row++);
         }
-        if (matches.isEmpty()) {
-            addHeading(row, "No songs found", ui);
-        }
-        styleRow(playingId, PLAYING_STYLE, ui);
+        return row;
     }
 
-    private static void addHeading(int row, @Nonnull String text, @Nonnull UICommandBuilder ui) {
-        ui.append("#Songs", FOLDER + "SongHeading.ui");
-        ui.set("#Songs[" + row + "] #Heading.Text", text);
+    /** Changes the look of the current song, and of the playlist it belongs to. */
+    private void stylePlayingRows(@Nonnull Value<String> style, @Nonnull UICommandBuilder ui) {
+        styleRow(rowOfSong.get(playingId), style, ui);
+        styleRow(rowOfPlaylist.get(playingPlaylistId), style, ui);
     }
 
-    private void styleRow(@Nonnull String songId, @Nonnull Value<String> style, @Nonnull UICommandBuilder ui) {
-        Integer row = rowOfSong.get(songId);
-        // No row means nothing is playing, or the search is hiding that song.
+    private static void styleRow(@Nullable Integer row, @Nonnull Value<String> style, @Nonnull UICommandBuilder ui) {
+        // No row means nothing is playing, or the search is hiding it.
         if (row != null) {
             ui.set("#Songs[" + row + "] #Play.Style", style);
         }
     }
 
-    private void showStatus(@Nonnull List<Song> songs, @Nonnull UICommandBuilder ui) {
+    private void showStatus(@Nonnull List<Playlist> playlists, @Nonnull List<Song> songs, @Nonnull UICommandBuilder ui) {
         Song playing = find(songs, playingId);
-        ui.set("#Status.Text", playing == null ? "Pick a song to play it." : "Selected: " + playing.name());
+        String status = playing == null ? "Pick a song or playlist to play it." : "Selected: " + playing.name();
+        for (Playlist playlist : playlists) {
+            if (playlist.id().equals(playingPlaylistId)) {
+                status = "Playing playlist: " + playlist.name();
+            }
+        }
+        ui.set("#Status.Text", status);
+
+        // The invisible covers lie over the greyed-out buttons and explain them when the mouse is on them.
         ui.set("#Stop.Disabled", playingId.isEmpty());
+        ui.set("#StopBlocked.Visible", playingId.isEmpty());
 
         String problem = whyNotEditable(playing);
         ui.set("#Edit.Disabled", problem != null);
-        // This invisible cover lies over the greyed-out button and explains it when the mouse is on it.
         ui.set("#EditBlocked.Visible", problem != null);
         ui.set("#EditBlocked.TooltipText", problem == null ? "" : problem);
     }
@@ -218,11 +260,13 @@ public class SongListPage extends InteractiveCustomUIPage<SongListPage.Input> {
         static final BuilderCodec<Input> CODEC = BuilderCodec.builder(Input.class, Input::new)
             .append(new KeyedCodec<>("@Search", Codec.STRING), (input, value) -> input.search = value, input -> input.search).add()
             .append(new KeyedCodec<>("Song", Codec.STRING), (input, value) -> input.songId = value, input -> input.songId).add()
+            .append(new KeyedCodec<>("Playlist", Codec.STRING), (input, value) -> input.playlistId = value, input -> input.playlistId).add()
             .append(new KeyedCodec<>("Action", Codec.STRING), (input, value) -> input.action = value, input -> input.action).add()
             .build();
 
         private String search;
         private String songId;
+        private String playlistId;
         private String action;
     }
 }

@@ -8,6 +8,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import dev.hytalemodding.song.SongLibrary;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -39,24 +40,30 @@ public class PlayerPlaylists implements Component<EntityStore> {
 
     @Nonnull
     public Playlist create(@Nonnull String typedName) throws PlaylistException {
-        String name = SongLibrary.cleanName(typedName);
-        if (name.isEmpty()) {
-            throw new PlaylistException("Type a name for the playlist.");
-        }
-        if (playlists.stream().anyMatch(playlist -> playlist.name().equalsIgnoreCase(name))) {
-            throw new PlaylistException("You already have a playlist called \"" + name + "\".");
-        }
-        Playlist playlist = new Playlist(name);
+        Playlist playlist = new Playlist(checkName(typedName, null));
         playlists.add(playlist);
         return playlist;
     }
 
-    /** Finds a playlist by name. Capital letters don't matter. */
+    public void rename(@Nonnull Playlist playlist, @Nonnull String typedName) throws PlaylistException {
+        playlist.setName(checkName(typedName, playlist));
+    }
+
+    /**
+     * Tidies a name and makes sure no other playlist has it.
+     *
+     * @param renaming the playlist that may keep its own name, or null for a new one
+     */
     @Nonnull
-    public Playlist get(@Nonnull String typedName) throws PlaylistException {
+    private String checkName(@Nonnull String typedName, @Nullable Playlist renaming) throws PlaylistException {
         String name = SongLibrary.cleanName(typedName);
-        return playlists.stream().filter(playlist -> playlist.name().equalsIgnoreCase(name)).findFirst()
-            .orElseThrow(() -> new PlaylistException("You have no playlist called \"" + name + "\"."));
+        if (name.isEmpty()) {
+            throw new PlaylistException("Type a name for the playlist.");
+        }
+        if (playlists.stream().anyMatch(playlist -> playlist != renaming && playlist.name().equalsIgnoreCase(name))) {
+            throw new PlaylistException("You already have a playlist called \"" + name + "\".");
+        }
+        return name;
     }
 
     /** Finds a playlist by its hidden ID, which stays the same when its name changes. */
