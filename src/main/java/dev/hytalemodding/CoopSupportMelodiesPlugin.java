@@ -15,7 +15,9 @@ import dev.hytalemodding.command.ChangeConfigCommand;
 import dev.hytalemodding.config.CoopSupportMelodiesConfig;
 import dev.hytalemodding.config.SettingsUpdater;
 import dev.hytalemodding.instrument.InstrumentListener;
+import dev.hytalemodding.instrument.InstrumentMenu;
 import dev.hytalemodding.instrument.PlayingInstrument;
+import dev.hytalemodding.menu.SongListPage;
 
 import javax.annotation.Nonnull;
 import java.util.List;
@@ -58,6 +60,8 @@ public class CoopSupportMelodiesPlugin extends JavaPlugin {
         this.getEntityStoreRegistry().registerSystem(new AttackBuffSystem(settings));
         this.getEntityStoreRegistry().registerSystem(
             new InstrumentListener(settings, playingType, auraManager, () -> defaultProfile(settings)));
+
+        InstrumentMenu.replaceRightClickPage(this, SongListPage::new);
 
         this.getCommandRegistry().registerCommand(new ChangeConfigCommand(config, this::applySettings));
     }

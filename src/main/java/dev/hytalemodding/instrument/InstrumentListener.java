@@ -26,14 +26,14 @@ import java.util.function.Supplier;
 
 /**
  * Works out which players are playing an instrument, and pulses their aura while they do.
- * This is the only class that knows about Ymmersive Melodies, so if that mod changes, only this file should need fixing.
+ * Only this package knows about Ymmersive Melodies, so if that mod changes, only these files should need fixing.
  *
  * Ymmersive Melodies has no "started" or "stopped" events, so we check every player on a short timer.
  */
 public class InstrumentListener extends EntityTickingSystem<EntityStore> {
 
     /** The name Ymmersive Melodies uses to store song progress on the instrument item. */
-    private static final String PROGRESS_KEY = "MelodyProgress";
+    static final String PROGRESS_KEY = "MelodyProgress";
 
     private final CoopSupportMelodiesConfig config;
     private final ComponentType<EntityStore, PlayingInstrument> playingType;
