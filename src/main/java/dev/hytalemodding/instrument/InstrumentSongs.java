@@ -16,6 +16,7 @@ import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Lists the songs Ymmersive Melodies can play, and starts or stops one on the instrument a player is holding.
@@ -31,17 +32,22 @@ public final class InstrumentSongs {
     private InstrumentSongs() {
     }
 
-    /** Everyone's uploads in this world, then the built-in songs, each sorted by name. */
+    /**
+     * Everyone's uploads, then the built-in songs, each sorted by name.
+     *
+     * @param uploadedIds the songs from our own library, which Ymmersive Melodies can't tell from its built-in ones
+     */
     @Nonnull
-    public static List<Song> list(@Nonnull Store<EntityStore> store) {
+    public static List<Song> list(@Nonnull Store<EntityStore> store, @Nonnull Set<String> uploadedIds) {
         List<Song> songs = new ArrayList<>();
 
-        // Uploads are stored per uploader. The uploader's ID is part of the song's ID, so anyone can play it.
+        // Songs uploaded through Ymmersive Melodies' own menu, which only exist in this world.
+        // They are stored per uploader. The uploader's ID is part of the song's ID, so anyone can play it.
         store.getResource(YmmersiveMelodiesRegistry.getResourceType()).getMelodies().forEach((uploader, uploads) ->
             uploads.keySet().forEach(name -> songs.add(new Song(uploader + ":" + name, name, false))));
 
         MelodyAsset.getAssetStore().getAssetMap().getAssetMap().values().forEach(asset ->
-            songs.add(new Song(asset.getId(), asset.getMelody().name(), true)));
+            songs.add(new Song(asset.getId(), asset.getMelody().name(), !uploadedIds.contains(asset.getId()))));
 
         // false sorts before true, which puts uploads first.
         songs.sort(Comparator.comparing(Song::builtIn).thenComparing(Song::name, String.CASE_INSENSITIVE_ORDER));

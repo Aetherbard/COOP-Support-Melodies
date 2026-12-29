@@ -16,6 +16,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import dev.hytalemodding.instrument.InstrumentSongs;
 import dev.hytalemodding.song.Song;
+import dev.hytalemodding.song.SongLibrary;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -28,7 +29,7 @@ import java.util.Map;
  * The menu that opens when a player right-clicks an instrument: every song, with search, play and stop.
  *
  * The page's look is in the .ui files. This class fills it in and reacts to clicks.
- * The game locks the page after a click until we answer, so every click must end in sendUpdate.
+ * The game locks the page after a click until we answer, so every click must end in sendUpdate or a new page.
  */
 public class SongListPage extends InteractiveCustomUIPage<SongListPage.Input> {
 
@@ -42,8 +43,20 @@ public class SongListPage extends InteractiveCustomUIPage<SongListPage.Input> {
     /** Where each visible song is in the list, so we can restyle one row without rebuilding them all. */
     private final Map<String, Integer> rowOfSong = new HashMap<>();
 
-    public SongListPage(@Nonnull PlayerRef player) {
+    private final SongLibrary library;
+
+    /** Shown at the bottom when the page opens, instead of the usual text. Null for none. */
+    @Nullable
+    private final String notice;
+
+    public SongListPage(@Nonnull PlayerRef player, @Nonnull SongLibrary library) {
+        this(player, library, null);
+    }
+
+    SongListPage(@Nonnull PlayerRef player, @Nonnull SongLibrary library, @Nullable String notice) {
         super(player, CustomPageLifetime.CanDismiss, Input.CODEC);
+        this.library = library;
+        this.notice = notice;
     }
 
     @Override
@@ -56,17 +69,26 @@ public class SongListPage extends InteractiveCustomUIPage<SongListPage.Input> {
         events.addEventBinding(CustomUIEventBindingType.ValueChanged, "#Search",
             EventData.of("@Search", "#Search.Value"), false);
         events.addEventBinding(CustomUIEventBindingType.Activating, "#Stop", EventData.of("Action", "Stop"));
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#Upload", EventData.of("Action", "Upload"));
 
-        List<Song> songs = InstrumentSongs.list(store);
+        List<Song> songs = InstrumentSongs.list(store, library.ids());
         fillList(songs, ui, events);
         showStatus(songs, ui);
+        if (notice != null) {
+            ui.set("#Status.Text", notice);
+        }
     }
 
     @Override
     public void handleDataEvent(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Input input) {
+        if ("Upload".equals(input.action)) {
+            Pages.open(ref, store, new UploadPage(playerRef, library));
+            return;
+        }
+
         UICommandBuilder ui = new UICommandBuilder();
         UIEventBuilder events = new UIEventBuilder();
-        List<Song> songs = InstrumentSongs.list(store);
+        List<Song> songs = InstrumentSongs.list(store, library.ids());
 
         if (input.search != null) {
             search = input.search.trim().toLowerCase(Locale.ROOT);

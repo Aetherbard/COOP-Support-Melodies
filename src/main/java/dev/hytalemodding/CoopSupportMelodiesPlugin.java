@@ -18,6 +18,7 @@ import dev.hytalemodding.instrument.InstrumentListener;
 import dev.hytalemodding.instrument.InstrumentMenu;
 import dev.hytalemodding.instrument.PlayingInstrument;
 import dev.hytalemodding.menu.SongListPage;
+import dev.hytalemodding.song.SongLibrary;
 
 import javax.annotation.Nonnull;
 import java.util.List;
@@ -32,6 +33,7 @@ public class CoopSupportMelodiesPlugin extends JavaPlugin {
     private static final String CONFIG_NAME = "COOP-Support-Melodies";
 
     private final Config<CoopSupportMelodiesConfig> config;
+    private SongLibrary songLibrary;
 
     public CoopSupportMelodiesPlugin(@Nonnull JavaPluginInit init) {
         super(init);
@@ -61,7 +63,8 @@ public class CoopSupportMelodiesPlugin extends JavaPlugin {
         this.getEntityStoreRegistry().registerSystem(
             new InstrumentListener(settings, playingType, auraManager, () -> defaultProfile(settings)));
 
-        InstrumentMenu.replaceRightClickPage(this, SongListPage::new);
+        songLibrary = new SongLibrary(this.getDataDirectory(), this.getIdentifier().toString(), settings);
+        InstrumentMenu.replaceRightClickPage(this, player -> new SongListPage(player, songLibrary));
 
         this.getCommandRegistry().registerCommand(new ChangeConfigCommand(config, this::applySettings));
     }
@@ -78,6 +81,7 @@ public class CoopSupportMelodiesPlugin extends JavaPlugin {
     @Override
     protected void start() {
         applySettings();
+        songLibrary.loadAll();
     }
 
     /** Runs at startup and after every /changeconfig. Other values need no work: they are read when used. */
