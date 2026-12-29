@@ -95,7 +95,7 @@ and upload the result.
    ```
 
 4. On the repository's GitHub page, open **Releases**, then **Draft a new release**.
-5. Create a tag named after the version, such as `v0.1.2`.
+5. Create a tag named after the version, such as `0.1.2`.
 6. Drag in `build/libs/COOP-Support-Melodies-0.1.2.jar` and publish.
 
 ## 5. Change the upload web page
