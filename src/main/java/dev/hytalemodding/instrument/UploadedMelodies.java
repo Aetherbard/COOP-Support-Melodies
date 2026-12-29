@@ -57,8 +57,13 @@ public final class UploadedMelodies {
         return tracks.stream().map(Melody.Track::notes).toList();
     }
 
+    /** Forgets a song. Anyone playing it goes quiet. Hytale pauses every world for a moment while it does this. */
+    public static void remove(@Nonnull String id) {
+        MelodyAsset.getAssetStore().removeAssets(List.of(id));
+    }
+
     /**
-     * Loads songs from their .json files. Each needs a .midi file with the same name next to it.
+     * Loads songs from their .json files, or loads them again if a file has changed. Each needs a .midi file with the same name next to it.
      * Hytale pauses every world for a moment while it does this.
      *
      * @return the IDs of the songs that loaded, which are their file names without ".json"

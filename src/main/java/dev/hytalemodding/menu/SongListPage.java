@@ -17,6 +17,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import dev.hytalemodding.instrument.InstrumentSongs;
 import dev.hytalemodding.song.Song;
 import dev.hytalemodding.song.SongLibrary;
+import dev.hytalemodding.song.SongPermissions;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -26,7 +27,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * The menu that opens when a player right-clicks an instrument: every song, with search, play and stop.
+ * The menu that opens when a player right-clicks an instrument: every song, with search, play, stop and edit.
  *
  * The page's look is in the .ui files. This class fills it in and reacts to clicks.
  * The game locks the page after a click until we answer, so every click must end in sendUpdate or a new page.
@@ -62,16 +63,16 @@ public class SongListPage extends InteractiveCustomUIPage<SongListPage.Input> {
     @Override
     public void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder ui,
                       @Nonnull UIEventBuilder events, @Nonnull Store<EntityStore> store) {
-        playingId = InstrumentSongs.current(ref);
-
         ui.append(FOLDER + "SongList.ui");
         // "@" asks the game to send what is typed in the box. "false" keeps the page usable while the player types.
         events.addEventBinding(CustomUIEventBindingType.ValueChanged, "#Search",
             EventData.of("@Search", "#Search.Value"), false);
         events.addEventBinding(CustomUIEventBindingType.Activating, "#Stop", EventData.of("Action", "Stop"));
         events.addEventBinding(CustomUIEventBindingType.Activating, "#Upload", EventData.of("Action", "Upload"));
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#Edit", EventData.of("Action", "Edit"));
 
-        List<Song> songs = InstrumentSongs.list(store, library.ids());
+        List<Song> songs = InstrumentSongs.list(store, library::uploaderOf);
+        playingId = currentSong(ref, songs);
         fillList(songs, ui, events);
         showStatus(songs, ui);
         if (notice != null) {
@@ -88,7 +89,20 @@ public class SongListPage extends InteractiveCustomUIPage<SongListPage.Input> {
 
         UICommandBuilder ui = new UICommandBuilder();
         UIEventBuilder events = new UIEventBuilder();
-        List<Song> songs = InstrumentSongs.list(store, library.ids());
+        List<Song> songs = InstrumentSongs.list(store, library::uploaderOf);
+
+        if ("Edit".equals(input.action)) {
+            Song song = find(songs, playingId);
+            String problem = whyNotEditable(song);
+            if (problem == null) {
+                Pages.open(ref, store, new EditSongPage(playerRef, library, song));
+            } else {
+                showStatus(songs, ui);
+                ui.set("#Status.Text", problem);
+                sendUpdate(ui, events, false);
+            }
+            return;
+        }
 
         if (input.search != null) {
             search = input.search.trim().toLowerCase(Locale.ROOT);
@@ -103,7 +117,7 @@ public class SongListPage extends InteractiveCustomUIPage<SongListPage.Input> {
             }
 
             styleRow(playingId, NORMAL_STYLE, ui);
-            playingId = InstrumentSongs.current(ref);
+            playingId = currentSong(ref, songs);
             styleRow(playingId, PLAYING_STYLE, ui);
 
             if (!holdingInstrument) {
@@ -163,6 +177,31 @@ public class SongListPage extends InteractiveCustomUIPage<SongListPage.Input> {
         Song playing = find(songs, playingId);
         ui.set("#Status.Text", playing == null ? "Pick a song to play it." : "Selected: " + playing.name());
         ui.set("#Stop.Disabled", playingId.isEmpty());
+
+        String problem = whyNotEditable(playing);
+        ui.set("#Edit.Disabled", problem != null);
+        // This invisible cover lies over the greyed-out button and explains it when the mouse is on it.
+        ui.set("#EditBlocked.Visible", problem != null);
+        ui.set("#EditBlocked.TooltipText", problem == null ? "" : problem);
+    }
+
+    /** Why this player can't edit the selected song, or null if they can. */
+    @Nullable
+    private String whyNotEditable(@Nullable Song song) {
+        if (song == null) {
+            return "Pick a song first, then you can edit it.";
+        }
+        if (song.builtIn()) {
+            return "Built-in songs can't be edited.";
+        }
+        return SongPermissions.mayEdit(playerRef.getUuid(), song) ? null : SongPermissions.NOT_ALLOWED;
+    }
+
+    /** The song on the held instrument, or "" if there is none or it has been deleted. */
+    @Nonnull
+    private static String currentSong(@Nonnull Ref<EntityStore> ref, @Nonnull List<Song> songs) {
+        Song song = find(songs, InstrumentSongs.current(ref));
+        return song == null ? "" : song.id();
     }
 
     @Nullable

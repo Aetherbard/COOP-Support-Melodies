@@ -16,7 +16,8 @@ import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Set;
+import java.util.UUID;
+import java.util.function.Function;
 
 /**
  * Lists the songs Ymmersive Melodies can play, and starts or stops one on the instrument a player is holding.
@@ -35,23 +36,33 @@ public final class InstrumentSongs {
     /**
      * Everyone's uploads, then the built-in songs, each sorted by name.
      *
-     * @param uploadedIds the songs from our own library, which Ymmersive Melodies can't tell from its built-in ones
+     * @param uploaderOf gives the uploader of a song in our own library, or null for any other song. We need it
+     *                   because Ymmersive Melodies can't tell our uploads from its built-in songs
      */
     @Nonnull
-    public static List<Song> list(@Nonnull Store<EntityStore> store, @Nonnull Set<String> uploadedIds) {
+    public static List<Song> list(@Nonnull Store<EntityStore> store, @Nonnull Function<String, UUID> uploaderOf) {
         List<Song> songs = new ArrayList<>();
 
         // Songs uploaded through Ymmersive Melodies' own menu, which only exist in this world.
         // They are stored per uploader. The uploader's ID is part of the song's ID, so anyone can play it.
         store.getResource(YmmersiveMelodiesRegistry.getResourceType()).getMelodies().forEach((uploader, uploads) ->
-            uploads.keySet().forEach(name -> songs.add(new Song(uploader + ":" + name, name, false))));
+            uploads.keySet().forEach(name -> songs.add(new Song(uploader + ":" + name, name, uploader))));
 
         MelodyAsset.getAssetStore().getAssetMap().getAssetMap().values().forEach(asset ->
-            songs.add(new Song(asset.getId(), asset.getMelody().name(), !uploadedIds.contains(asset.getId()))));
+            songs.add(new Song(asset.getId(), asset.getMelody().name(), uploaderOf.apply(asset.getId()))));
 
         // false sorts before true, which puts uploads first.
         songs.sort(Comparator.comparing(Song::builtIn).thenComparing(Song::name, String.CASE_INSENSITIVE_ORDER));
         return songs;
+    }
+
+    /** Deletes a song that was uploaded through Ymmersive Melodies' own menu. Call it on the world's own thread. */
+    public static void deleteOldUpload(@Nonnull Store<EntityStore> store, @Nonnull Song song) {
+        YmmersiveMelodiesRegistry uploads = store.getResource(YmmersiveMelodiesRegistry.getResourceType());
+        // Without this check, Ymmersive Melodies crashes on a player who has no uploads in this world.
+        if (uploads.getMelodies().containsKey(song.uploader())) {
+            uploads.delete(song.uploader(), song.name());
+        }
     }
 
     /** The ID of the song on the held instrument, or "" if there is none. */

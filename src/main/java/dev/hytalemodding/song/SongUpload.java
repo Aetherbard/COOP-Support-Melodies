@@ -26,11 +26,11 @@ public record SongUpload(@Nonnull String fileName, @Nonnull byte[] midi) {
      * @param maxMidiBytes the largest MIDI file allowed, measured after unpacking
      */
     @Nonnull
-    public static SongUpload read(@Nonnull String pasted, int maxMidiBytes) throws UploadException {
+    public static SongUpload read(@Nonnull String pasted, int maxMidiBytes) throws SongException {
         // Some programs add line breaks to long text when it is copied through them.
         String[] parts = pasted.replaceAll("\\s", "").split(":", 3);
         if (parts.length < 3 || !parts[0].equals(FORMAT)) {
-            throw new UploadException(pasted.isBlank()
+            throw new SongException(pasted.isBlank()
                 ? "Paste the text from the web page into the box first."
                 : "That text isn't from the upload page. Press Copy there, then paste it here.");
         }
@@ -40,18 +40,18 @@ public record SongUpload(@Nonnull String fileName, @Nonnull byte[] midi) {
             return new SongUpload(fileName, unpack(compressed, maxMidiBytes));
         } catch (IOException | IllegalArgumentException e) {
             // Gzip data ends with its own checksum, so missing or changed text always ends up here.
-            throw new UploadException("Part of the text is missing. Press Copy on the web page and paste it again.");
+            throw new SongException("Part of the text is missing. Press Copy on the web page and paste it again.");
         }
     }
 
     /** Stops as soon as the limit is passed, because a tiny compressed file can unpack to a gigantic one. */
     @Nonnull
-    private static byte[] unpack(@Nonnull byte[] compressed, int maxBytes) throws IOException, UploadException {
+    private static byte[] unpack(@Nonnull byte[] compressed, int maxBytes) throws IOException, SongException {
         try (GZIPInputStream in = new GZIPInputStream(new ByteArrayInputStream(compressed))) {
             // Asking for one byte too many is how we notice that a file is over the limit.
             byte[] midi = in.readNBytes(maxBytes + 1);
             if (midi.length > maxBytes) {
-                throw new UploadException("That MIDI file is too big. This server allows up to " + maxBytes / 1000 + " KB.");
+                throw new SongException("That MIDI file is too big. This server allows up to " + maxBytes / 1000 + " KB.");
             }
             return midi;
         }

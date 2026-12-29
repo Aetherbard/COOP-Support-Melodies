@@ -44,6 +44,27 @@ $C.@Container {
                 Anchor: (Width: 5);
             }
 
+            Group {
+                FlexWeight: 1;
+
+                $C.@TextButton #Edit {
+                    Text: "Edit";
+                }
+
+                // Covers the button while it is greyed out, to show why. Almost clear, so that it still counts
+                // as something the mouse can touch.
+                Group #EditBlocked {
+                    Visible: false;
+                    Anchor: (Full: 0);
+                    Background: #000000(0.01);
+                    TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+                }
+            }
+
+            Group {
+                Anchor: (Width: 5);
+            }
+
             $C.@TextButton #Upload {
                 Text: "Upload a song";
                 FlexWeight: 1;
