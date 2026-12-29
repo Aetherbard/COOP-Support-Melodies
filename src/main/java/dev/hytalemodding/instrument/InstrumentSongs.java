@@ -106,10 +106,20 @@ public final class InstrumentSongs {
         return setSong(player, songId, runId);
     }
 
+    /** Whether the player holds the instrument that this playlist plays on. */
+    public static boolean hasPlaylist(@Nonnull Ref<EntityStore> player, @Nonnull String runId) {
+        ItemStack instrument = heldInstrument(player);
+        return instrument != null && isMarked(instrument, runId);
+    }
+
+    private static boolean isMarked(@Nonnull ItemStack instrument, @Nonnull String runId) {
+        return runId.equals(instrument.getFromMetadataOrNull(PLAYLIST_KEY, Codec.STRING));
+    }
+
     /** Whether the player holds the instrument that this playlist plays on, and its song has ended. */
     public static boolean needsNextSong(@Nonnull Ref<EntityStore> player, @Nonnull String runId) {
         ItemStack instrument = heldInstrument(player);
-        if (instrument == null || !runId.equals(instrument.getFromMetadataOrNull(PLAYLIST_KEY, Codec.STRING))) {
+        if (instrument == null || !isMarked(instrument, runId)) {
             return false;
         }
         // Ymmersive Melodies empties the song when it ends. Our own Stop also removes the playlist's mark, so

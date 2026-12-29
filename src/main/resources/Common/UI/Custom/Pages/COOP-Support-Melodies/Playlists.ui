@@ -1,0 +1,91 @@
+$C = "../../Common.ui";
+
+$C.@PageOverlay {}
+
+$C.@Container {
+    Anchor: (Width: 600, Height: 640);
+
+    #Title {
+        $C.@Title {
+            @Text = "Your playlists";
+        }
+    }
+
+    #Content {
+        // Only one of the next two groups is visible at a time.
+        Group #Main {
+            LayoutMode: Top;
+            Anchor: (Full: 0);
+
+            Group #Playlists {
+                FlexWeight: 1;
+                LayoutMode: TopScrolling;
+                ScrollbarStyle: $C.@DefaultScrollbarStyle;
+            }
+
+            Label #Status {
+                Anchor: (Top: 10, Height: 48);
+                Padding: (Horizontal: 6);
+                Style: (Wrap: true);
+            }
+
+            Group {
+                LayoutMode: Left;
+                Anchor: (Top: 8);
+
+                $C.@TextField #NewName {
+                    @Anchor = (Top: 3);
+                    FlexWeight: 1;
+                    MaxLength: 60;
+                    PlaceholderText: "Name for a new playlist";
+                }
+
+                Group {
+                    Anchor: (Width: 5);
+                }
+
+                $C.@TextButton #Create {
+                    @Anchor = (Width: 200);
+                    Text: "New playlist";
+                }
+            }
+
+            $C.@SecondaryTextButton #Back {
+                @Anchor = (Top: 8);
+                Text: "Back to songs";
+            }
+        }
+
+        Group #Confirm {
+            Visible: false;
+            LayoutMode: Top;
+            Anchor: (Full: 0);
+
+            Label #ConfirmText {
+                Anchor: (Height: 96);
+                Padding: (Horizontal: 6);
+                Style: (Wrap: true);
+            }
+
+            Group {
+                LayoutMode: Left;
+
+                $C.@SecondaryTextButton #Keep {
+                    Text: "Keep it";
+                    FlexWeight: 1;
+                }
+
+                Group {
+                    Anchor: (Width: 5);
+                }
+
+                $C.@CancelTextButton #ConfirmDelete {
+                    Text: "Yes, delete it";
+                    FlexWeight: 1;
+                }
+            }
+        }
+    }
+}
+
+$C.@BackButton {}

@@ -8,7 +8,6 @@ import com.hypixel.hytale.server.core.entity.entities.player.pages.CustomUIPage;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import dev.hytalemodding.song.SongException;
-import dev.hytalemodding.song.SongLibrary;
 
 import javax.annotation.Nonnull;
 import java.util.function.Consumer;
@@ -49,13 +48,13 @@ final class Pages {
      * while the game goes on.
      */
     static void saveThenShowSongs(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store,
-                                  @Nonnull CustomUIPage page, @Nonnull PlayerRef player, @Nonnull SongLibrary library,
+                                  @Nonnull CustomUIPage page, @Nonnull PlayerRef player, @Nonnull MenuServices services,
                                   @Nonnull Change change, @Nonnull Consumer<String> showError) {
         Thread.ofPlatform().daemon().name("COOP-Support-Melodies songs").start(() -> {
             Runnable answer;
             try {
                 String notice = change.make();
-                answer = () -> open(ref, store, new SongListPage(player, library, notice));
+                answer = () -> open(ref, store, new SongListPage(player, services, notice));
             } catch (SongException e) {
                 answer = () -> showError.accept(e.getMessage());
             } catch (Throwable e) {

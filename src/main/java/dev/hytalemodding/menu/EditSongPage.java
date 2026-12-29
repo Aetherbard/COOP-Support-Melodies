@@ -15,7 +15,6 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import dev.hytalemodding.instrument.InstrumentSongs;
 import dev.hytalemodding.song.Song;
-import dev.hytalemodding.song.SongLibrary;
 import dev.hytalemodding.song.SongPermissions;
 
 import javax.annotation.Nonnull;
@@ -23,12 +22,12 @@ import javax.annotation.Nonnull;
 /** Where a player renames or deletes one song. */
 public class EditSongPage extends InteractiveCustomUIPage<EditSongPage.Input> {
 
-    private final SongLibrary library;
+    private final MenuServices services;
     private final Song song;
 
-    public EditSongPage(@Nonnull PlayerRef player, @Nonnull SongLibrary library, @Nonnull Song song) {
+    public EditSongPage(@Nonnull PlayerRef player, @Nonnull MenuServices services, @Nonnull Song song) {
         super(player, CustomPageLifetime.CanDismiss, Input.CODEC);
-        this.library = library;
+        this.services = services;
         this.song = song;
     }
 
@@ -60,8 +59,8 @@ public class EditSongPage extends InteractiveCustomUIPage<EditSongPage.Input> {
                 if (!isInLibrary()) {
                     showError("This song can't be renamed.");
                 } else if (checkAllowed()) {
-                    Pages.saveThenShowSongs(ref, store, this, playerRef, library,
-                        () -> "Renamed to: " + library.rename(song.id(), input.name).name(), this::showError);
+                    Pages.saveThenShowSongs(ref, store, this, playerRef, services,
+                        () -> "Renamed to: " + services.library().rename(song.id(), input.name).name(), this::showError);
                 }
             }
             case "Delete" -> askToConfirm(true);
@@ -77,13 +76,13 @@ public class EditSongPage extends InteractiveCustomUIPage<EditSongPage.Input> {
     private void delete(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
         String notice = "Deleted: " + song.name();
         if (isInLibrary()) {
-            Pages.saveThenShowSongs(ref, store, this, playerRef, library, () -> {
-                library.delete(song.id());
+            Pages.saveThenShowSongs(ref, store, this, playerRef, services, () -> {
+                services.library().delete(song.id());
                 return notice;
             }, this::showError);
         } else {
             InstrumentSongs.deleteOldUpload(store, song);
-            Pages.open(ref, store, new SongListPage(playerRef, library, notice));
+            Pages.open(ref, store, new SongListPage(playerRef, services, notice));
         }
     }
 

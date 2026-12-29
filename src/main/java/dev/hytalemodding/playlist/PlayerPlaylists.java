@@ -59,6 +59,13 @@ public class PlayerPlaylists implements Component<EntityStore> {
             .orElseThrow(() -> new PlaylistException("You have no playlist called \"" + name + "\"."));
     }
 
+    /** Finds a playlist by its hidden ID, which stays the same when its name changes. */
+    @Nonnull
+    public Playlist require(@Nonnull String id) throws PlaylistException {
+        return playlists.stream().filter(playlist -> playlist.id().equals(id)).findFirst()
+            .orElseThrow(() -> new PlaylistException("That playlist has been deleted."));
+    }
+
     public void delete(@Nonnull Playlist playlist) {
         playlists.remove(playlist);
     }

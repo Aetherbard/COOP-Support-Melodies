@@ -18,6 +18,7 @@ import dev.hytalemodding.config.SettingsUpdater;
 import dev.hytalemodding.instrument.InstrumentListener;
 import dev.hytalemodding.instrument.InstrumentMenu;
 import dev.hytalemodding.instrument.PlayingInstrument;
+import dev.hytalemodding.menu.MenuServices;
 import dev.hytalemodding.menu.SongListPage;
 import dev.hytalemodding.playlist.PlayerPlaylists;
 import dev.hytalemodding.playlist.PlaylistPlayer;
@@ -68,7 +69,6 @@ public class CoopSupportMelodiesPlugin extends JavaPlugin {
             new InstrumentListener(settings, playingType, auraManager, () -> defaultProfile(settings)));
 
         songLibrary = new SongLibrary(this.getDataDirectory(), this.getIdentifier().toString());
-        InstrumentMenu.replaceRightClickPage(this, player -> new SongListPage(player, songLibrary));
 
         // Registered with an ID and a codec, so unlike the marker above, this is written to the player's save file.
         ComponentType<EntityStore, PlayerPlaylists> playlistsType = this.getEntityStoreRegistry()
@@ -77,6 +77,9 @@ public class CoopSupportMelodiesPlugin extends JavaPlugin {
             this.getEntityStoreRegistry().registerComponent(PlaylistRun.class, PlaylistRun::new);
         PlaylistPlayer playlistPlayer = new PlaylistPlayer(playlistsType, runType);
         this.getEntityStoreRegistry().registerSystem(playlistPlayer);
+
+        MenuServices menuServices = new MenuServices(songLibrary, playlistPlayer);
+        InstrumentMenu.replaceRightClickPage(this, player -> new SongListPage(player, menuServices));
 
         this.getCommandRegistry().registerCommand(new ChangeConfigCommand(config, this::applySettings));
         this.getCommandRegistry().registerCommand(new PlaylistCommand(playlistsType, songLibrary, playlistPlayer));

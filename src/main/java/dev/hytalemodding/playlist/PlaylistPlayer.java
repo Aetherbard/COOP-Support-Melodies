@@ -32,13 +32,26 @@ public class PlaylistPlayer extends EntityTickingSystem<EntityStore> {
         this.runType = runType;
     }
 
+    /** The player's saved playlists. A player who has none yet gets an empty set. */
+    @Nonnull
+    public PlayerPlaylists playlistsOf(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> player) {
+        return store.ensureAndGetComponent(player, playlistsType);
+    }
+
+    /** The ID of the playlist on the held instrument, or "" if there is none. */
+    @Nonnull
+    public String playingId(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> player) {
+        PlaylistRun run = store.getComponent(player, runType);
+        return run != null && InstrumentSongs.hasPlaylist(player, run.id()) ? run.playlistId() : "";
+    }
+
     /** Starts a playlist on the held instrument, from its first song, or from a random one if shuffle is on. */
     public void play(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> player, @Nonnull Playlist playlist)
         throws PlaylistException {
         if (!InstrumentSongs.isHoldingInstrument(player)) {
             throw new PlaylistException("Hold an instrument to play a playlist.");
         }
-        PlaylistRun run = new PlaylistRun(playlist.name());
+        PlaylistRun run = new PlaylistRun(playlist.id());
         if (!playNext(store, player, run, playlist)) {
             throw new PlaylistException("\"" + playlist.name() + "\" has no songs to play.");
         }
@@ -70,7 +83,7 @@ public class PlaylistPlayer extends EntityTickingSystem<EntityStore> {
         }
         String problem = null;
         try {
-            Playlist playlist = store.ensureAndGetComponent(player, playlistsType).get(run.playlistName());
+            Playlist playlist = playlistsOf(store, player).require(run.playlistId());
             if (!playNext(store, player, run, playlist)) {
                 problem = "\"" + playlist.name() + "\" has no songs left to play.";
             }

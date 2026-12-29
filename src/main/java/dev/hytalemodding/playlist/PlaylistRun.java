@@ -22,7 +22,7 @@ public class PlaylistRun implements Component<EntityStore> {
 
     /** Written on the instrument too, so we can recognise the instrument this playlist plays on. */
     private String id = UUID.randomUUID().toString();
-    private String playlistName = "";
+    private String playlistId = "";
 
     private String currentSong = "";
     /** Where the current song was in the playlist, in case it gets removed while it plays. */
@@ -34,8 +34,8 @@ public class PlaylistRun implements Component<EntityStore> {
     public PlaylistRun() {
     }
 
-    PlaylistRun(@Nonnull String playlistName) {
-        this.playlistName = playlistName;
+    PlaylistRun(@Nonnull String playlistId) {
+        this.playlistId = playlistId;
     }
 
     @Nonnull
@@ -44,8 +44,8 @@ public class PlaylistRun implements Component<EntityStore> {
     }
 
     @Nonnull
-    String playlistName() {
-        return playlistName;
+    String playlistId() {
+        return playlistId;
     }
 
     /**
@@ -97,7 +97,7 @@ public class PlaylistRun implements Component<EntityStore> {
     @Nonnull
     @Override
     public Component<EntityStore> clone() {
-        PlaylistRun copy = new PlaylistRun(playlistName);
+        PlaylistRun copy = new PlaylistRun(playlistId);
         copy.id = id;
         copy.currentSong = currentSong;
         copy.position = position;

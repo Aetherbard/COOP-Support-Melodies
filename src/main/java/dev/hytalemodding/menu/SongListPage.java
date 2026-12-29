@@ -16,7 +16,6 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import dev.hytalemodding.instrument.InstrumentSongs;
 import dev.hytalemodding.song.Song;
-import dev.hytalemodding.song.SongLibrary;
 import dev.hytalemodding.song.SongPermissions;
 
 import javax.annotation.Nonnull;
@@ -44,19 +43,19 @@ public class SongListPage extends InteractiveCustomUIPage<SongListPage.Input> {
     /** Where each visible song is in the list, so we can restyle one row without rebuilding them all. */
     private final Map<String, Integer> rowOfSong = new HashMap<>();
 
-    private final SongLibrary library;
+    private final MenuServices services;
 
     /** Shown at the bottom when the page opens, instead of the usual text. Null for none. */
     @Nullable
     private final String notice;
 
-    public SongListPage(@Nonnull PlayerRef player, @Nonnull SongLibrary library) {
-        this(player, library, null);
+    public SongListPage(@Nonnull PlayerRef player, @Nonnull MenuServices services) {
+        this(player, services, null);
     }
 
-    SongListPage(@Nonnull PlayerRef player, @Nonnull SongLibrary library, @Nullable String notice) {
+    SongListPage(@Nonnull PlayerRef player, @Nonnull MenuServices services, @Nullable String notice) {
         super(player, CustomPageLifetime.CanDismiss, Input.CODEC);
-        this.library = library;
+        this.services = services;
         this.notice = notice;
     }
 
@@ -70,8 +69,9 @@ public class SongListPage extends InteractiveCustomUIPage<SongListPage.Input> {
         events.addEventBinding(CustomUIEventBindingType.Activating, "#Stop", EventData.of("Action", "Stop"));
         events.addEventBinding(CustomUIEventBindingType.Activating, "#Upload", EventData.of("Action", "Upload"));
         events.addEventBinding(CustomUIEventBindingType.Activating, "#Edit", EventData.of("Action", "Edit"));
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#Playlists", EventData.of("Action", "Playlists"));
 
-        List<Song> songs = InstrumentSongs.list(store, library::uploaderOf);
+        List<Song> songs = InstrumentSongs.list(store, services.library()::uploaderOf);
         playingId = currentSong(ref, songs);
         fillList(songs, ui, events);
         showStatus(songs, ui);
@@ -83,19 +83,23 @@ public class SongListPage extends InteractiveCustomUIPage<SongListPage.Input> {
     @Override
     public void handleDataEvent(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Input input) {
         if ("Upload".equals(input.action)) {
-            Pages.open(ref, store, new UploadPage(playerRef, library));
+            Pages.open(ref, store, new UploadPage(playerRef, services));
+            return;
+        }
+        if ("Playlists".equals(input.action)) {
+            Pages.open(ref, store, new PlaylistsPage(playerRef, services));
             return;
         }
 
         UICommandBuilder ui = new UICommandBuilder();
         UIEventBuilder events = new UIEventBuilder();
-        List<Song> songs = InstrumentSongs.list(store, library::uploaderOf);
+        List<Song> songs = InstrumentSongs.list(store, services.library()::uploaderOf);
 
         if ("Edit".equals(input.action)) {
             Song song = find(songs, playingId);
             String problem = whyNotEditable(song);
             if (problem == null) {
-                Pages.open(ref, store, new EditSongPage(playerRef, library, song));
+                Pages.open(ref, store, new EditSongPage(playerRef, services, song));
             } else {
                 showStatus(songs, ui);
                 ui.set("#Status.Text", problem);

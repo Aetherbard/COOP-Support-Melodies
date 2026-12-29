@@ -14,7 +14,6 @@ import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import dev.hytalemodding.song.SongLibrary;
 
 import javax.annotation.Nonnull;
 
@@ -26,11 +25,11 @@ public class UploadPage extends InteractiveCustomUIPage<UploadPage.Input> {
 
     private static final String WEB_PAGE = "https://aetherbard.github.io/COOP-Support-Melodies/";
 
-    private final SongLibrary library;
+    private final MenuServices services;
 
-    public UploadPage(@Nonnull PlayerRef player, @Nonnull SongLibrary library) {
+    public UploadPage(@Nonnull PlayerRef player, @Nonnull MenuServices services) {
         super(player, CustomPageLifetime.CanDismiss, Input.CODEC);
-        this.library = library;
+        this.services = services;
     }
 
     @Override
@@ -55,9 +54,9 @@ public class UploadPage extends InteractiveCustomUIPage<UploadPage.Input> {
                     Message.raw(WEB_PAGE).link(WEB_PAGE).color("#66aaff")));
                 showStatus("Sent. Close this menu, open chat and click the link.");
             }
-            case "Upload" -> Pages.saveThenShowSongs(ref, store, this, playerRef, library,
-                () -> "Uploaded: " + library.upload(playerRef.getUuid(), input.name, input.text).name(), this::showStatus);
-            default -> Pages.open(ref, store, new SongListPage(playerRef, library));
+            case "Upload" -> Pages.saveThenShowSongs(ref, store, this, playerRef, services,
+                () -> "Uploaded: " + services.library().upload(playerRef.getUuid(), input.name, input.text).name(), this::showStatus);
+            default -> Pages.open(ref, store, new SongListPage(playerRef, services));
         }
     }
 

@@ -8,6 +8,7 @@ import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * A named list of songs, in order.
@@ -19,6 +20,8 @@ public class Playlist {
 
     /** How a playlist is written to the player's save file. Renaming a key here would lose players' playlists. */
     static final BuilderCodec<Playlist> CODEC = BuilderCodec.builder(Playlist.class, Playlist::new)
+        .append(new KeyedCodec<>("Id", Codec.STRING),
+            (playlist, value) -> playlist.id = value, playlist -> playlist.id).add()
         .append(new KeyedCodec<>("Name", Codec.STRING),
             (playlist, value) -> playlist.name = value, playlist -> playlist.name).add()
         .append(new KeyedCodec<>("Shuffle", Codec.BOOLEAN),
@@ -28,6 +31,8 @@ public class Playlist {
             playlist -> playlist.songIds.toArray(String[]::new)).add()
         .build();
 
+    /** Never changes, even if the name does. A playlist that was saved without one gets this new one. */
+    private String id = UUID.randomUUID().toString();
     private String name = "";
     private boolean shuffle;
     private List<String> songIds = new ArrayList<>();
@@ -43,9 +48,15 @@ public class Playlist {
     @Nonnull
     Playlist copy() {
         Playlist copy = new Playlist(name);
+        copy.id = id;
         copy.shuffle = shuffle;
         copy.songIds = new ArrayList<>(songIds);
         return copy;
+    }
+
+    @Nonnull
+    public String id() {
+        return id;
     }
 
     @Nonnull
